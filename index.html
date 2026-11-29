@@ -562,7 +562,7 @@ $('frFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.val
 /* ---------- 배경음악·효과음 (선생님 컴퓨터의 AI로 만든 mp3) ---------- */
 const SND={buf:{},loading:null,master:null,music:null,fx:null,cur:null,curName:'',timer:null,lastShot:0};
 const SND_FILES=['run','tension','boss','win','shot','shot_big','shot_laser'];
-function loadSnd(n){const get=p=>fetch(p+n+'.mp3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});
+function loadSnd(n){const get=p=>fetch(p+n+'.mp3?v=2').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});
   return get('music/').catch(()=>get('음악/')).catch(()=>get('')).then(ab=>new Promise((res,rej)=>actx.decodeAudioData(ab,res,rej))).then(bf=>{SND.buf[n]=bf}).catch(()=>{})}
 function sndInit(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   if(actx.state==='suspended')actx.resume();
