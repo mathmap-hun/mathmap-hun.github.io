@@ -385,8 +385,8 @@ const G={
     const ans=fg?fv(gv(n)):gv(fv(n)),trap=fg?gv(fv(n)):fv(gv(n));
     const r=build(String(ans),N(ans).h,shuffle([N(trap),N(ans+a),N(ans-1),N(fv(n)+gv(n))]),()=>N(ans+nz(-6,6)));
     const inner=fg?gv(n):fv(n);
-    const ex=fg?`안쪽 g부터! g(${num(n)}) = ${num(inner)}, 그다음 f(${num(inner)}) = <b>${num(ans)}</b>`
-               :`안쪽 f부터! f(${num(n)}) = ${num(inner)}, 그다음 g(${num(inner)}) = <b>${num(ans)}</b>`;
+    const ex=fg?`오른쪽 g부터! g(${num(n)}) = ${num(inner)}, 그다음 왼쪽 f에 넣으면 f(${num(inner)}) = <b>${num(ans)}</b>`
+               :`오른쪽 f부터! f(${num(n)}) = ${num(inner)}, 그다음 왼쪽 g에 넣으면 g(${num(inner)}) = <b>${num(ans)}</b>`;
     return {tag:'합성함수',prompt:`${M('f(x) = '+lin(a,b))}, ${M('g(x) = '+gH)} 일 때<br>${M(`(${fg?'f∘g':'g∘f'})(${num(n)})`)} 의 값은?`,...r,time:14,explain:ex};
   },
   inv(){
@@ -596,7 +596,7 @@ const SP_LEVELS=[
 G.easy=function(){const a=pick([2,3,-1,4]),b=nz(-5,5),n=ri(-2,3),ans=a*n+b;
   const r=build(String(ans),N(ans).h,shuffle([N(ans+a),N(ans-a),N(a*n-b),N(-ans)]),()=>N(ans+nz(-6,6)));
   return {tag:'함숫값 워밍업',prompt:`${M('f(x) = '+lin(a,b))} 일 때 ${M('f('+num(n)+')')} 의 값은?`,...r,time:10,
-    explain:`x 자리에 ${num(n)}을 넣어요. ${num(a)}×(${num(n)}) ${b<0?'−':'+'} ${Math.abs(b)} = <b>${num(ans)}</b>`}};
+    explain:`x 자리에 ${num(n)} 대입! ${num(a)}×(${num(n)}) ${b<0?'−':'+'} ${Math.abs(b)} = <b>${num(ans)}</b>`}};
 let Gm=null,raf=0,last=0,W=360,H=560,HY=0,SY=0,RH=0,rng2=Math.random;
 const THEMES=[
  {name:'유리함수 숲',sky:['#3d73c4','#a9d3f5'],ground:'#2f7a3e',ground2:'#286a35',road:'#4b5160',fog:'169,211,245',prop:'tree'},
