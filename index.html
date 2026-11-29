@@ -228,6 +228,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outl
       <p class="note">손가락으로 좌우로 끌어서 <b>정답이 적힌 문</b>으로 가세요. 문제가 나오면 슬로 모션이 걸려서 생각할 시간이 넉넉해요. 정답이면 부대가 ×2, +10처럼 불어나고, 오답이면 반으로 줄어요. 몬스터는 부대가 알아서 쏴서 처치해요. 사이사이 나오는 <b>숫자 문</b>(+8, ×2, −5, ÷2)은 암산해서 더 이득인 쪽으로! 게이지가 차면 <b>필살기</b>로 어려운 문제에 도전해서 부대를 2배, 3배로 불릴 수 있어요. 수학 문 5개를 지나면 보스전!</p>
     </div>
     <p class="credit">제작 <b>수학지도 훈쌤</b> · blog.naver.com/mathmap_hun</p>
+    <p class="credit" style="opacity:.6;font-size:.75rem">버전 1.4 (12월 1일) · 달리기 음악: 일렉트로 팝</p>
   </section>
 
   <section id="game" class="screen" hidden>
@@ -561,8 +562,8 @@ $('frFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.val
 
 /* ---------- 배경음악·효과음 (선생님 컴퓨터의 AI로 만든 mp3) ---------- */
 const SND={buf:{},loading:null,master:null,music:null,fx:null,lp:null,cur:null,curName:'',timer:null,lastShot:0,pos:{},muffled:false};
-const SND_FILES=['run','tension','boss','win','shot','shot_big','shot_laser'];
-function loadSnd(n){const get=p=>fetch(p+n+'.mp3?v=2').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});
+const SND_FILES=['run_pop','tension','boss','win','shot','shot_big','shot_laser'];
+function loadSnd(n){const get=p=>fetch(p+n+'.mp3?v=3').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});
   return get('music/').catch(()=>get('음악/')).catch(()=>get('')).then(ab=>new Promise((res,rej)=>actx.decodeAudioData(ab,res,rej))).then(bf=>{SND.buf[n]=bf}).catch(()=>{})}
 function sndInit(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   if(actx.state==='suspended')actx.resume();
@@ -578,7 +579,7 @@ function playLoop(name){const bf=SND.buf[name];if(!bf||SND.curName===name)return
 function stopLoop(){if(!actx)return;if(SND.cur)fadeOut(SND.cur,actx.currentTime);SND.cur=null;SND.curName=''}
 function sfx(name,vol,rate){if(!actx||!SND.buf[name]||muted)return;const s=actx.createBufferSource();s.buffer=SND.buf[name];if(rate)s.playbackRate.value=rate;
   const g=actx.createGain();g.gain.value=vol==null?1:vol;s.connect(g).connect(SND.fx);s.start()}
-function bgmMode(){const g=Gm;if(!g||g.state==='end')return 'off';if(g.state==='card'||g.state==='pick')return 'tension';if(g.boss)return 'boss';return 'run'}
+function bgmMode(){const g=Gm;if(!g||g.state==='end')return 'off';if(g.state==='card'||g.state==='pick')return 'tension';if(g.boss)return 'boss';return 'run_pop'}
 function bgmTick(){const m=bgmMode();if(m==='off'){if(SND.curName)stopLoop();return}playLoop(m);
   const want=!!(Gm&&Gm.slow&&Gm.state==='play');if(SND.lp&&want!==SND.muffled){SND.muffled=want;const now=actx.currentTime;SND.lp.frequency.cancelScheduledValues(now);SND.lp.frequency.setTargetAtTime(want?650:20000,now,want?.12:.25)}}
 function bgmStart(){if(!sndInit())return;SND.pos={};SND.muffled=false;if(SND.lp)SND.lp.frequency.value=20000;clearInterval(SND.timer);SND.timer=setInterval(bgmTick,120);bgmTick()}
