@@ -560,27 +560,28 @@ $('frFile').addEventListener('change',e=>{const f=e.target.files[0];e.target.val
 
 
 /* ---------- 배경음악·효과음 (선생님 컴퓨터의 AI로 만든 mp3) ---------- */
-const SND={buf:{},loading:null,master:null,music:null,fx:null,cur:null,curName:'',timer:null,lastShot:0};
+const SND={buf:{},loading:null,master:null,music:null,fx:null,lp:null,cur:null,curName:'',timer:null,lastShot:0,pos:{},muffled:false};
 const SND_FILES=['run','tension','boss','win','shot','shot_big','shot_laser'];
 function loadSnd(n){const get=p=>fetch(p+n+'.mp3?v=2').then(r=>{if(!r.ok)throw new Error(r.status);return r.arrayBuffer()});
   return get('music/').catch(()=>get('음악/')).catch(()=>get('')).then(ab=>new Promise((res,rej)=>actx.decodeAudioData(ab,res,rej))).then(bf=>{SND.buf[n]=bf}).catch(()=>{})}
 function sndInit(){try{actx=actx||new(window.AudioContext||window.webkitAudioContext)()}catch(e){return false}
   if(actx.state==='suspended')actx.resume();
-  if(!SND.master){SND.master=actx.createGain();SND.master.connect(actx.destination);SND.music=actx.createGain();SND.music.gain.value=.6;SND.music.connect(SND.master);SND.fx=actx.createGain();SND.fx.gain.value=.8;SND.fx.connect(SND.master)}
+  if(!SND.master){SND.master=actx.createGain();SND.master.connect(actx.destination);SND.music=actx.createGain();SND.music.gain.value=.6;SND.lp=actx.createBiquadFilter();SND.lp.type='lowpass';SND.lp.frequency.value=20000;SND.music.connect(SND.lp);SND.lp.connect(SND.master);SND.fx=actx.createGain();SND.fx.gain.value=.8;SND.fx.connect(SND.master)}
   SND.master.gain.value=muted?0:1;
   if(!SND.loading)SND.loading=Promise.all(SND_FILES.map(loadSnd));
   return true}
-function fadeOut(cur,now){cur.g.gain.cancelScheduledValues(now);cur.g.gain.setValueAtTime(cur.g.gain.value,now);cur.g.gain.linearRampToValueAtTime(0,now+.4);try{cur.s.stop(now+.45)}catch(e){}}
+function fadeOut(cur,now){if(cur.name){const bf=SND.buf[cur.name];SND.pos[cur.name]=((cur.off+(now-cur.t0))%bf.duration)}cur.g.gain.cancelScheduledValues(now);cur.g.gain.setValueAtTime(cur.g.gain.value,now);cur.g.gain.linearRampToValueAtTime(0,now+.4);try{cur.s.stop(now+.45)}catch(e){}}
 function playLoop(name){const bf=SND.buf[name];if(!bf||SND.curName===name)return;const now=actx.currentTime;
   if(SND.cur)fadeOut(SND.cur,now);
   const s=actx.createBufferSource();s.buffer=bf;s.loop=true;const g=actx.createGain();g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(1,now+.4);
-  s.connect(g).connect(SND.music);s.start(now);SND.cur={s,g};SND.curName=name}
+  const off=(SND.pos[name]||0)%bf.duration;s.connect(g).connect(SND.music);s.start(now,off);SND.cur={s,g,name,t0:now,off};SND.curName=name}
 function stopLoop(){if(!actx)return;if(SND.cur)fadeOut(SND.cur,actx.currentTime);SND.cur=null;SND.curName=''}
 function sfx(name,vol,rate){if(!actx||!SND.buf[name]||muted)return;const s=actx.createBufferSource();s.buffer=SND.buf[name];if(rate)s.playbackRate.value=rate;
   const g=actx.createGain();g.gain.value=vol==null?1:vol;s.connect(g).connect(SND.fx);s.start()}
-function bgmMode(){const g=Gm;if(!g||g.state==='end')return 'off';if(g.slow||g.state==='card'||g.state==='pick')return 'tension';if(g.boss)return 'boss';return 'run'}
-function bgmTick(){const m=bgmMode();if(m==='off'){if(SND.curName)stopLoop();return}playLoop(m)}
-function bgmStart(){if(!sndInit())return;clearInterval(SND.timer);SND.timer=setInterval(bgmTick,120);bgmTick()}
+function bgmMode(){const g=Gm;if(!g||g.state==='end')return 'off';if(g.state==='card'||g.state==='pick')return 'tension';if(g.boss)return 'boss';return 'run'}
+function bgmTick(){const m=bgmMode();if(m==='off'){if(SND.curName)stopLoop();return}playLoop(m);
+  const want=!!(Gm&&Gm.slow&&Gm.state==='play');if(SND.lp&&want!==SND.muffled){SND.muffled=want;const now=actx.currentTime;SND.lp.frequency.cancelScheduledValues(now);SND.lp.frequency.setTargetAtTime(want?650:20000,now,want?.12:.25)}}
+function bgmStart(){if(!sndInit())return;SND.pos={};SND.muffled=false;if(SND.lp)SND.lp.frequency.value=20000;clearInterval(SND.timer);SND.timer=setInterval(bgmTick,120);bgmTick()}
 function bgmStop(){clearInterval(SND.timer);stopLoop()}
 const WSTYLE={sword:'slash',spear:'spear',bow:'arrow',magic:'orb',gun:'line'};
 /* ---------- 게임 (원근 달리기 v2: 대두·숫자 문·필살기) ---------- */
