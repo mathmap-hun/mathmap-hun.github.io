@@ -105,9 +105,10 @@ canvas{display:block;margin:0 auto;background:#0b1326;border-radius:14px;touch-a
     <button id="soundBtn">🔊 소리</button>
   </div>
   <div class="foot">
-    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3.2<br>
+    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3.3<br>
     <a href="https://blog.naver.com/mathmap_hun" target="_blank">blog.naver.com/mathmap_hun</a> ·
     <a href="https://mathmap-hun.tistory.com" target="_blank">mathmap-hun.tistory.com</a><br>
+    <a href="tile.html">공통수학1 곱셈 공식 게임 「곱셈 타일」 해 보기 →</a><br>
     <a href="./">고1 함수 게임 「함수 스쿼드」도 해 보기 →</a>
   </div>
 </div>
@@ -637,7 +638,14 @@ function blogBox(){
     <div class="links">
       <a class="nv" href="${POST_M2}" target="_blank" rel="noopener">중2 일차함수와 일차방정식 글<small>네이버 블로그 →</small></a>
       <a class="ts" href="${BLOG_T}" target="_blank" rel="noopener">티스토리<small>mathmap-hun.tistory.com</small></a>
-    </div></div>`;
+    </div></div>${otherGames()}`;
+}
+// 다른 훈쌤 게임으로 가는 링크
+function otherGames(){
+  return `<div style="display:grid;gap:7px;margin-top:10px">
+    <a href="tile.html" style="display:block;text-decoration:none;background:#22325a;color:var(--text);border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;text-align:center">🧩 공통수학1 곱셈 공식 게임 「곱셈 타일」 해 보기 →</a>
+    <a href="./" style="display:block;text-decoration:none;background:#22325a;color:var(--text);border-radius:12px;padding:10px 12px;font-weight:800;font-size:14px;text-align:center">⚔️ 고1 함수 게임 「함수 스쿼드」 해 보기 →</a>
+  </div>`;
 }
 
 // 첫 화면: 게임 소개 + 만든 사람(수학지도 훈쌤) + 블로그 주소
@@ -659,7 +667,8 @@ function home(){
         <a class="nv" href="${BLOG_N}" target="_blank" rel="noopener">네이버 블로그<small>blog.naver.com/mathmap_hun</small></a>
         <a class="ts" href="${BLOG_T}" target="_blank" rel="noopener">티스토리<small>mathmap-hun.tistory.com</small></a>
       </div>
-    </div>`, true);
+    </div>
+    ${otherGames()}`, true);
   attract=true; nextAttract=performance.now()+500;
   document.getElementById("startBtn").onclick=modeSelect;
   if(ONLINE){
