@@ -250,6 +250,7 @@ button:focus-visible,input:focus-visible,a:focus-visible,label:focus-within{outl
       <p class="note">손가락으로 좌우로 끌어서 <b>정답이 적힌 문</b>으로 가세요. 문제가 나오면 슬로 모션이 걸려서 생각할 시간이 넉넉해요. 정답이면 부대가 ×2, +10처럼 불어나고, 오답이면 반으로 줄어요. 몬스터는 부대가 알아서 쏴서 처치해요. 사이사이 나오는 <b>숫자 문</b>(+8, ×2, −5, ÷2)은 암산해서 더 이득인 쪽으로! 게이지가 차면 <b>필살기</b>로 어려운 문제에 도전해서 부대를 2배, 3배로 불릴 수 있어요. 수학 문 5개를 지나면 보스전!</p>
     </div>
     <p class="credit">제작 <b>수학지도 훈쌤</b> · <a href="https://blog.naver.com/mathmap_hun" target="_blank" rel="noopener" style="color:inherit">네이버 블로그</a> · <a href="https://mathmap-hun.tistory.com" target="_blank" rel="noopener" style="color:inherit">티스토리</a></p>
+    <a class="bloglink" href="./slope.html">📐 중2 일차함수 게임 「기울기 탈출」 해 보기 →</a>
     <p class="credit" style="opacity:.6;font-size:.75rem">버전 1.5 (12월 1일) · 4단계 · 달리기 음악: 일렉트로 팝</p>
   </section>
 
@@ -985,7 +986,7 @@ async function saveScore(nick,score,game){if(!ONLINE)return false;
   const r=await fetch(FB_URL+':commit?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});return r.ok}
 async function fetchBoard(daily){if(!ONLINE)throw new Error('offline');
   const q=daily?{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'game'},op:'EQUAL',value:{stringValue:dailyKey(todayKST())}}},limit:500}}
-    :{structuredQuery:{from:[{collectionId:'scores'}],orderBy:[{field:{fieldPath:'score'},direction:'DESCENDING'}],limit:300}};
+    :{structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'game'},op:'EQUAL',value:{stringValue:'hamsu-squad'}}},limit:1000}};
   const r=await fetch(FB_URL+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});if(!r.ok)throw new Error(r.status);
   const rows=await r.json(),best={};
   for(const x of rows){const d=x.document;if(!d||!d.fields)continue;const g=(d.fields.game||{}).stringValue||'';if(!g.startsWith('hamsu-squad'))continue;
