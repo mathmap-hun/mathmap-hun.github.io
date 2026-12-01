@@ -104,7 +104,7 @@ canvas{display:block;margin:0 auto;background:#0b1326;border-radius:14px;touch-a
     <button id="soundBtn">🔊 소리</button>
   </div>
   <div class="foot">
-    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3<br>
+    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3.1<br>
     <a href="https://blog.naver.com/mathmap_hun" target="_blank">blog.naver.com/mathmap_hun</a> ·
     <a href="https://mathmap-hun.tistory.com" target="_blank">mathmap-hun.tistory.com</a><br>
     <a href="./">고1 함수 게임 「함수 스쿼드」도 해 보기 →</a>
@@ -340,7 +340,7 @@ function fire(match, label){
   combo++;
   if(free.length>=2) setMsg("기울기가 같아요! "+free.length+"개가 한 번에 탈출 🎉","var(--mint)");
   else if(blocked.length) setMsg("하나는 나갔지만 "+blocked.length+"개는 막혔어요","var(--orange)");
-  else setMsg("탈출! 기울기 "+label,"var(--mint)");
+  else setMsg("탈출! "+(label.startsWith("y")? label : "기울기 "+label),"var(--mint)");
 }
 function lose(text){
   sfx.wrong(); hearts--; combo=0; hintUntil=performance.now()+2500;
