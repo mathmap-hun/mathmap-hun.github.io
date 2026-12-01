@@ -971,7 +971,7 @@ function renderStages(){const box=$('stages');box.textContent='';let sum=0;
 /* ---------- 공개 점수판 (선생님 사이트에서만) ---------- */
 const FB={key:'AIzaSyAEjhnHEeKKeL7YwrJ_1PtIKRRGGOT7hVA',doc:'projects/hamsu-games/databases/(default)/documents'};
 const FB_URL='https://firestore.googleapis.com/v1/'+FB.doc;
-const ONLINE=/(^|\.)github\.io$/.test(location.hostname)||location.hostname==='localhost';
+const ONLINE=/(^|\.)github\.io$/.test(location.hostname); /* 점수판은 실제 사이트에서만. 내 컴퓨터 테스트(localhost)에서는 꺼짐 */
 const SITE='mathmap-hun.github.io';
 const BAD=['시발','씨발','ㅅㅂ','병신','ㅄ','개새','좆','존나','fuck','shit','섹스','니애미','느금'];
 function cleanNick(n){n=(n||'').trim().slice(0,8);const low=n.toLowerCase().replace(/\s/g,'');return !n||BAD.some(w=>low.includes(w))?'익명':n}
