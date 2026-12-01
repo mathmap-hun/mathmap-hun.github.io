@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>기울기 탈출 · 수학지도 훈쌤</title>
+<meta name="description" content="수학지도 훈쌤이 만든 중2 일차함수 기울기 퍼즐 게임. 기울기를 읽고 화살표 직선을 판에서 빼내세요.">
+<meta property="og:title" content="기울기 탈출 · 수학지도 훈쌤">
+<meta property="og:description" content="기울기를 읽어서 얽힌 직선을 하나씩 빼내라! 중2 일차함수 1분 퍼즐">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://mathmap-hun.github.io/slope.html">
+<meta property="og:image" content="https://mathmap-hun.github.io/og_slope.png">
+<meta property="og:site_name" content="수학지도 훈쌤">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+:root{
+  --bg:#0f1830; --panel:#18243f; --line:#2a3a60; --text:#e8eef7; --dim:#93a3c4;
+  --gold:#ffd84d; --mint:#4fe3a5; --red:#ff5d73; --orange:#ff9f45; --pink:#ff9bb0; --sky:#6cc7ff;
+  --f-body:"Pretendard","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--f-body);overflow-x:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+#app{max-width:480px;margin:0 auto;padding:10px 12px 18px;min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.title{font-weight:900;font-size:20px;letter-spacing:-.5px}
+.title b{color:var(--gold)}
+.stage{font-size:13px;color:var(--dim)}
+.hud{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:6px 10px;font-size:14px;margin-bottom:8px}
+.hearts{font-size:18px;letter-spacing:2px}
+.msg{min-height:22px;text-align:center;font-size:14px;font-weight:700;margin:2px 0 6px;transition:color .2s}
+canvas{display:block;margin:0 auto;background:#0b1326;border-radius:14px;touch-action:manipulation;max-width:100%}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:10px}
+.pad.eq{grid-template-columns:repeat(2,1fr)}
+.pad button{background:#22325a;color:var(--text);font-weight:800;font-size:17px;padding:11px 4px;border-radius:12px;box-shadow:0 3px 0 #0a1124;transition:transform .05s}
+.pad.eq button{font-size:16px}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1124}
+.pad button.used{opacity:.35}
+.tools{display:flex;gap:8px;margin-top:10px}
+.tools button{flex:1;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:8px;font-size:13px;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(6,10,22,.82);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
+.card{background:var(--panel);border-radius:18px;padding:20px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.card h2{margin:0 0 6px;font-size:24px}
+.card h2 b{color:var(--gold)}
+.card p{color:var(--dim);font-size:14px;line-height:1.6;margin:8px 0}
+.card .big{font-size:15px;color:var(--text);text-align:left;background:#0f1a33;border-radius:12px;padding:12px 14px;line-height:1.7}
+.card .big b{color:var(--gold)}
+.card .stars{font-size:34px;letter-spacing:6px;margin:8px 0}
+.btn{display:block;width:100%;background:var(--gold);color:#2a2000;font-weight:900;font-size:17px;padding:13px;border-radius:14px;margin-top:12px;box-shadow:0 4px 0 #b8941a}
+.btn.sub{background:transparent;color:var(--dim);border:1px solid var(--line);box-shadow:none;font-size:14px;padding:10px}
+.levels{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+.levels button{background:#22325a;color:var(--text);border-radius:12px;padding:10px 0;font-weight:800;font-size:16px}
+.levels button small{display:block;font-size:11px;color:var(--gold);font-weight:700;margin-top:2px}
+.levels button.lock{opacity:.35}
+.foot{margin-top:auto;padding-top:14px;text-align:center;font-size:12px;color:var(--dim);line-height:1.7}
+.foot a{color:var(--sky);text-decoration:none}
+.hidden{display:none!important}
+/* ── 첫 화면 ── */
+.overlay.hero{background:linear-gradient(180deg,rgba(6,10,22,.35),rgba(6,10,22,.82) 55%,rgba(6,10,22,.96));align-items:stretch;padding:0}
+.overlay.hero .card{background:transparent;box-shadow:none;max-width:460px;margin:0 auto;display:flex;flex-direction:column;justify-content:flex-end;padding:18px 18px 22px;min-height:100%}
+.badge{display:inline-flex;align-items:center;gap:6px;align-self:center;background:rgba(255,216,77,.12);border:1px solid rgba(255,216,77,.45);color:var(--gold);font-weight:800;font-size:13px;padding:5px 12px;border-radius:999px}
+.logo{margin:14px 0 4px;line-height:1;font-weight:900;letter-spacing:-2px;font-size:clamp(52px,16vw,74px);text-shadow:0 4px 0 rgba(0,0,0,.35)}
+.logo .a{color:#fff}
+.logo .b{background:linear-gradient(135deg,#ffd84d,#ff9f45);-webkit-background-clip:text;background-clip:text;color:transparent;display:inline-block;transform:rotate(-6deg) translateY(-4px)}
+.logo svg{vertical-align:middle;margin-left:4px}
+.tag{font-size:16px;color:var(--text);font-weight:700;margin:6px 0 2px}
+.tag small{display:block;color:var(--dim);font-weight:600;font-size:13px;margin-top:4px}
+.today{margin:12px auto 0;background:rgba(24,36,63,.85);border:1px solid var(--line);border-radius:12px;padding:8px 12px;font-size:14px;max-width:320px}
+.today b{color:var(--gold)}
+.start{font-size:22px!important;padding:16px!important;margin-top:14px!important;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.03)}}
+.trust{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin-top:10px}
+.trust span{font-size:11.5px;color:var(--dim);background:rgba(15,26,51,.9);border-radius:999px;padding:4px 9px}
+.maker{margin-top:16px;background:rgba(24,36,63,.92);border:1px solid var(--line);border-radius:16px;padding:12px 12px 10px;text-align:left}
+.maker .who{display:flex;align-items:center;gap:10px}
+.maker .av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#ffd84d,#ff9f45);display:flex;align-items:center;justify-content:center;font-weight:900;color:#2a2000;font-size:15px;flex:none}
+.maker .nm{font-weight:900;font-size:17px}
+.maker .nm small{display:block;font-weight:600;font-size:12.5px;color:var(--dim);margin-top:2px}
+.links{display:grid;grid-template-columns:1fr;gap:7px;margin-top:10px}
+.links a{display:flex;align-items:center;justify-content:space-between;gap:8px;text-decoration:none;border-radius:12px;padding:10px 14px;font-weight:800;font-size:14px;line-height:1.3}
+.links a small{font-weight:700;font-size:12.5px;opacity:.92;white-space:nowrap}
+.links .nv{background:#03c75a;color:#fff}
+.links .ts{background:#eb531f;color:#fff}
+@media (max-height:700px){.pad button{padding:8px 4px;font-size:15px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="title">기울기 <b>탈출</b></div>
+    <div class="stage" id="stageLbl">1단계</div>
+  </div>
+  <div class="hud">
+    <span class="hearts" id="hearts">❤️❤️❤️</span>
+    <span id="left">남은 직선 0</span>
+    <span id="timer">0.0초</span>
+  </div>
+  <div class="msg" id="msg"></div>
+  <canvas id="cv"></canvas>
+  <div class="pad" id="pad"></div>
+  <div class="tools">
+    <button id="hintBtn">💡 증가량 보기</button>
+    <button id="menuBtn">☰ 처음 화면</button>
+    <button id="soundBtn">🔊 소리</button>
+  </div>
+  <div class="foot">
+    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3<br>
+    <a href="https://blog.naver.com/mathmap_hun" target="_blank">blog.naver.com/mathmap_hun</a> ·
+    <a href="https://mathmap-hun.tistory.com" target="_blank">mathmap-hun.tistory.com</a><br>
+    <a href="./">고1 함수 게임 「함수 스쿼드」도 해 보기 →</a>
+  </div>
+</div>
+
+<div class="overlay" id="ov"><div class="card" id="ovCard"></div></div>
+
+<script>
+"use strict";
+// ───────── 기본 설정 ─────────
+const N = 5;                       // 좌표 -5 ~ 5
+const COLORS = ["#ffd84d","#4fe3a5","#ff9f45","#6cc7ff","#ff9bb0","#c79bff","#ff7a7a","#9be86a"];
+const SAVE_KEY = "slopeEscape_v1";
+
+// 기울기 [y증가량, x증가량] (x증가량>0, 서로소)
+const S = {
+  "1":[1,1], "-1":[-1,1], "2":[2,1], "-2":[-2,1], "0":[0,1],
+  "1/2":[1,2], "-1/2":[-1,2], "3":[3,1], "-3":[-3,1], "1/3":[1,3], "-1/3":[-1,3],
+  "2/3":[2,3], "-2/3":[-2,3], "3/2":[3,2], "-3/2":[-3,2]
+};
+const LEVELS = [
+  {mode:"slope", slopes:["1","-1","2","-2"], count:4, depth:2,
+   intro:"<b>기울기 = (y의 증가량) ÷ (x의 증가량)</b><br>오른쪽으로 1칸 갈 때 위로 2칸 → 기울기 <b>2</b><br>오른쪽으로 1칸 갈 때 아래로 1칸 → 기울기 <b>−1</b><br><br>아래 버튼에서 기울기를 누르면 그 기울기의 화살표 중 <b>앞이 비어 있는 것</b>이 빠져나가요."},
+  {mode:"slope", slopes:["1","-1","2","-2","0"], count:6, depth:2,
+   intro:"새 직선: <b>기울기 0</b><br>옆으로만 가고 위아래로는 안 움직이는 직선이에요 (y = b 꼴)."},
+  {mode:"slope", slopes:["1","-1","2","-2","0","1/2","-1/2"], count:7, depth:3,
+   intro:"새 직선: <b>기울기 ½</b><br>오른쪽으로 <b>2칸</b> 갈 때 위로 <b>1칸</b> → 1÷2 = ½<br>기울기 2와 헷갈리지 마세요!"},
+  {mode:"slope", slopes:["1","-1","2","-2","0","1/2","-1/2","3","-3","1/3","-1/3"], count:9, depth:3,
+   intro:"기울기 3, ⅓까지 나와요.<br><b>기울기가 같으면 평행</b>해요(y절편까지 같으면 한 직선으로 겹쳐요).<br>기울기가 같은 화살표는 한 번에 같이 빠져요!"},
+  {mode:"slope", slopes:Object.keys(S), count:11, depth:4,
+   intro:"⅔, 3/2 같은 분수 기울기도 나와요.<br>격자를 세어서 (y 증가량) ÷ (x 증가량)을 구하세요."},
+  {mode:"eq", slopes:["1","-1","2","-2","0"], count:5, depth:2, maxB:4,
+   intro:"이제 버튼이 <b>식</b>이에요.<br><b>y = ax + b</b>에서 a는 기울기, <b>b는 y절편</b>(직선을 늘였을 때 y축과 만나는 점의 <b>y좌표</b>)이에요.<br>식에 맞는 화살표가 빠져나가요."},
+  {mode:"eq", slopes:["1","-1","2","-2","0","1/2","-1/2"], count:7, depth:3, maxB:4,
+   intro:"기울기가 같은 식이 여러 개면 <b>y절편</b>으로 구별해야 해요."},
+  {mode:"eq", slopes:["1","-1","2","-2","0","1/2","-1/2","3","-3"], count:9, depth:4, maxB:9,
+   intro:"마지막 단계! 이제 <b>y절편이 판 밖</b>인 직선도 나와요.<br>그럴 땐 직선 위의 한 점을 식에 <b>대입</b>해서 확인하세요.<br>예) 점 (2, 1)을 지나고 기울기 3 → 1 = 3×2 + b → <b>b = −5</b>"}
+];
+
+// 오늘의 도전 5판 = 위 단계 중 2·3·4·6·7단계 난이도 (기울기 3판 + 식 2판)
+const DAILY = [1,2,3,5,6];
+
+// ───────── 저장 ─────────
+let save = {best:{}, stars:{}, unlocked:1, sound:true};
+try{ Object.assign(save, JSON.parse(localStorage.getItem(SAVE_KEY)||"{}")); }catch(e){}
+function persist(){ try{localStorage.setItem(SAVE_KEY, JSON.stringify(save));}catch(e){} }
+
+// ───────── 소리 ─────────
+let actx=null;
+function beep(freq, dur, type="sine", vol=.15, slide=0){
+  if(!save.sound) return;
+  try{
+    actx = actx || new (window.AudioContext||window.webkitAudioContext)();
+    const o=actx.createOscillator(), g=actx.createGain(), t=actx.currentTime;
+    o.type=type; o.frequency.setValueAtTime(freq,t);
+    if(slide) o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide), t+dur);
+    g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+dur);
+    o.connect(g).connect(actx.destination); o.start(t); o.stop(t+dur);
+  }catch(e){}
+}
+// 배경음악 (잔잔한 퍼즐 음악, 반복 재생). 브라우저 규칙상 첫 터치 뒤에 켜진다.
+const bgm = new Audio("slope_bgm.mp3"); bgm.loop=true; bgm.volume=.35; bgm.preload="auto";
+function bgmOn(){ if(save.sound){ bgm.play().catch(()=>{}); } }
+function bgmOff(){ bgm.pause(); }
+const sfx = {
+  out:(k)=>beep(520+k*90,.18,"triangle",.16,500),
+  bump:()=>{beep(140,.18,"square",.12,-60)},
+  wrong:()=>{beep(220,.25,"sawtooth",.1,-120)},
+  win:()=>{[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.17),i*110))}
+};
+
+// ───────── 수학 도구 ─────────
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function slopeText(key){
+  if(key.includes("/")){ const [p,q]=key.split("/"); return (p.startsWith("-")?"−":"")+frac(Math.abs(+p),+q); }
+  return key.startsWith("-")? "−"+key.slice(1) : key;
+}
+function frac(p,q){ const m={"1/2":"½","1/3":"⅓","2/3":"⅔"}; return m[p+"/"+q] || (p+"/"+q); }
+function slopeVal(key){ const [dy,dx]=S[key]; return dy/dx; }
+// y절편 b = y0 - a*x0 (분수일 수 있음) → [분자, 분모]
+function interceptOf(pc){
+  const [dy,dx]=S[pc.key]; // b = y0 - dy/dx*x0 = (y0*dx - dy*x0)/dx
+  let num = pc.y0*dx - dy*pc.x0, den = dx;
+  const g=gcd(num,den)||1; num/=g; den/=g; if(den<0){num=-num;den=-den;}
+  return [num,den];
+}
+function eqText(pc){
+  const [dy,dx]=S[pc.key]; const [bn,bd]=interceptOf(pc);
+  let a;
+  if(dy===0) a="";
+  else if(dx===1) a = (dy===1?"":dy===-1?"−":(dy<0?"−"+(-dy):String(dy)))+"x";
+  else a = (dy<0?"−":"")+frac(Math.abs(dy),dx)+"x";
+  let b="";
+  if(bn!==0){
+    const bs = bd===1? String(Math.abs(bn)) : frac(Math.abs(bn),bd);
+    b = a? (bn<0?" − ":" + ")+bs : (bn<0?"−":"")+bs;
+  }
+  if(!a && !b) b="0";
+  return "y = "+a+b;
+}
+
+// 선분 교차 (닿기만 해도 교차로 봄)
+function orient(ax,ay,bx,by,cx,cy){ const v=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax); return Math.abs(v)<1e-9?0:(v>0?1:-1); }
+function onSeg(ax,ay,bx,by,cx,cy){ return Math.min(ax,bx)-1e-9<=cx&&cx<=Math.max(ax,bx)+1e-9&&Math.min(ay,by)-1e-9<=cy&&cy<=Math.max(ay,by)+1e-9; }
+function segHit(a,b,c,d){
+  const o1=orient(a[0],a[1],b[0],b[1],c[0],c[1]), o2=orient(a[0],a[1],b[0],b[1],d[0],d[1]);
+  const o3=orient(c[0],c[1],d[0],d[1],a[0],a[1]), o4=orient(c[0],c[1],d[0],d[1],b[0],b[1]);
+  if(o1!==o2&&o3!==o4) return true;
+  if(o1===0&&onSeg(a[0],a[1],b[0],b[1],c[0],c[1])) return true;
+  if(o2===0&&onSeg(a[0],a[1],b[0],b[1],d[0],d[1])) return true;
+  if(o3===0&&onSeg(c[0],c[1],d[0],d[1],a[0],a[1])) return true;
+  if(o4===0&&onSeg(c[0],c[1],d[0],d[1],b[0],b[1])) return true;
+  return false;
+}
+function tailOf(p){return [p.x0,p.y0];}
+function headOf(p){return [p.x0+p.sx*p.len*p.dx, p.y0+p.sx*p.len*p.dy];}
+// 앞으로 나갈 길(머리 → 판 밖 멀리)이 다른 직선과 부딪히는가
+function blockerOf(p, list){
+  const h=headOf(p), far=[h[0]+p.sx*p.dx*60, h[1]+p.sx*p.dy*60];
+  // 자기 자신 몸통 뒤쪽은 제외, 머리 바로 앞에서 시작
+  const st=[h[0]+p.sx*p.dx*0.001, h[1]+p.sx*p.dy*0.001];
+  for(const q of list){ if(q===p||q.gone) continue; if(segHit(st,far,tailOf(q),headOf(q))) return q; }
+  return null;
+}
+
+// ───────── 판 만들기 ─────────
+// 오늘의 도전은 날짜로 고정된 난수를 써서 모두 같은 판을 받는다
+let R=Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rnd(n){return Math.floor(R()*n);}
+function makeBoard(lv){
+  const L = LEVELS[Math.min(lv, LEVELS.length-1)];
+  const extra = Math.max(0, lv-(LEVELS.length-1));
+  const count = L.count + Math.min(extra,4), depthWant = L.depth + Math.min(Math.floor(extra/2),2);
+  let best=null;
+  for(let attempt=0; attempt<60; attempt++){
+    const list=[]; let tries=0;
+    while(list.length<count && tries<3000){
+      tries++;
+      const key=L.slopes[rnd(L.slopes.length)];
+      const [dy,dx]=S[key];
+      const step=Math.max(Math.abs(dx),Math.abs(dy));
+      const maxLen=Math.max(1,Math.floor(4/step)), minLen = step>=3?1:(step===2?1:2);
+      const len = minLen + rnd(Math.max(1,maxLen-minLen+1));
+      const sx = R()<.5?1:-1;
+      const x0=rnd(2*N+1)-N, y0=rnd(2*N+1)-N;
+      const p={key,dx,dy,len,sx,x0,y0};
+      const h=headOf(p);
+      if(Math.abs(h[0])>N||Math.abs(h[1])>N) continue;
+      if(list.some(q=>segHit(tailOf(p),headOf(p),tailOf(q),headOf(q)))) continue;
+      if(L.mode==="eq"){
+        const [bn,bd]=interceptOf(p);
+        if(bd!==1 || Math.abs(bn)>(L.maxB||9)) continue;      // 식은 정수 y절편만 (단계별 범위)
+        if(list.some(q=>q.key===p.key && interceptOf(q)[0]===bn)) continue; // 같은 직선 금지
+      }
+      list.push(p);
+    }
+    // 풀 수 있는지(앞이 빈 것부터 계속 빼면 다 빠지는지) + 깊이
+    const sim=list.map(p=>({...p,gone:false})); let depth=0, ok=true;
+    while(sim.some(p=>!p.gone)){
+      const free=sim.filter(p=>!p.gone && !blockerOf(p,sim));
+      if(!free.length){ok=false;break;}
+      free.forEach(p=>p.gone=true); depth++;
+    }
+    if(!ok) continue;
+    const score = (list.length>=count?100:0) + depth*10;
+    if(!best || score>best.score) best={list,score,depth};
+    if(list.length>=count && depth>=depthWant) break;
+  }
+  return best.list.map((p,i)=>({...p,id:i,color:COLORS[i%COLORS.length],gone:false,move:0,shake:0}));
+}
+
+// ───────── 상태 ─────────
+let lv=0, pieces=[], hearts=3, t0=0, running=false, hintUntil=0, msgTimer=0, elapsed=0, combo=0;
+let run=null;   // 경쟁 모드: {type:'daily'|'endless', idx, score, total}
+let attract=false, nextAttract=0;   // 첫 화면 뒤에서 저절로 빠져나가는 화살표 연출
+const cv=document.getElementById("cv"), ctx=cv.getContext("2d");
+let W=360, sc=30, dpr=1;
+function resize(){
+  const maxW=Math.min(456, document.getElementById("app").clientWidth);
+  const maxH=window.innerHeight-330;
+  W=Math.max(250, Math.min(maxW, maxH>260?maxH:maxW));
+  dpr=window.devicePixelRatio||1;
+  cv.width=W*dpr; cv.height=W*dpr; cv.style.width=W+"px"; cv.style.height=W+"px";
+  sc=W/(2*N+2);
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+const px=(x)=> (x+N+1)*sc, py=(y)=> (N+1-y)*sc;
+
+function setMsg(t,color){ const m=document.getElementById("msg"); m.textContent=t; m.style.color=color||"var(--text)"; clearTimeout(msgTimer); if(t) msgTimer=setTimeout(()=>m.textContent="",2200); }
+function updHud(){
+  document.getElementById("hearts").textContent="❤️".repeat(Math.max(0,hearts))+"🖤".repeat(3-Math.max(0,hearts));
+  document.getElementById("left").textContent= run? ("점수 "+run.score) : ("남은 직선 "+pieces.filter(p=>!p.gone).length);
+  const kind = LEVELS[Math.min(lv,LEVELS.length-1)].mode==="eq"?"식":"기울기";
+  document.getElementById("stageLbl").textContent = run
+    ? (run.type==="daily"? "📅 오늘의 도전 "+Math.min(run.idx+1,DAILY.length)+"/"+DAILY.length : "♾️ 무한 도전 "+(run.idx+1)+"판")+" · "+kind
+    : (lv+1)+"단계"+(lv>=LEVELS.length?" (무한)":"")+" · "+kind;
+}
+
+// ───────── 버튼 ─────────
+function buildPad(){
+  const L=LEVELS[Math.min(lv,LEVELS.length-1)], pad=document.getElementById("pad");
+  pad.innerHTML=""; pad.className="pad"+(L.mode==="eq"?" eq":"");
+  const alive=pieces.filter(p=>!p.gone);
+  if(L.mode==="slope"){
+    const keys=[...new Set(alive.map(p=>p.key))];
+    const decoys=L.slopes.filter(k=>!keys.includes(k));
+    if(decoys.length) keys.push(decoys[rnd(decoys.length)]);   // 없는 기울기 1개 섞기
+    keys.sort((a,b)=>slopeVal(a)-slopeVal(b));
+    keys.forEach(k=>{ const b=document.createElement("button"); b.textContent=slopeText(k); b.onclick=()=>fire(p=>p.key===k, slopeText(k)); pad.appendChild(b); });
+  }else{
+    const items=alive.map(p=>({p,t:eqText(p)}));
+    items.sort(()=>Math.random()-.5);
+    items.forEach(({p,t})=>{ const b=document.createElement("button"); b.textContent=t; b.onclick=()=>fire(q=>q===p, t); pad.appendChild(b); });
+  }
+}
+
+// ───────── 발사 ─────────
+function fire(match, label){
+  if(!running) return;
+  const alive=pieces.filter(p=>!p.gone && p.move===0);
+  const cand=alive.filter(match);
+  if(!cand.length){
+    lose("기울기 "+label+"인 직선은 없어요. 격자를 다시 세어 보세요!");
+    return;
+  }
+  const free=cand.filter(p=>!blockerOf(p,pieces));
+  const blocked=cand.filter(p=>blockerOf(p,pieces));
+  blocked.forEach(p=>{p.shake=1;});
+  if(!free.length){ sfx.bump(); lose("앞이 막혔어요! 막고 있는 직선부터 빼내세요."); return; }
+  free.forEach((p,i)=>{ p.move=0.0001; setTimeout(()=>sfx.out(combo+i),i*60); });
+  combo++;
+  if(free.length>=2) setMsg("기울기가 같아요! "+free.length+"개가 한 번에 탈출 🎉","var(--mint)");
+  else if(blocked.length) setMsg("하나는 나갔지만 "+blocked.length+"개는 막혔어요","var(--orange)");
+  else setMsg("탈출! 기울기 "+label,"var(--mint)");
+}
+function lose(text){
+  sfx.wrong(); hearts--; combo=0; hintUntil=performance.now()+2500;
+  setMsg(text,"var(--red)"); updHud();
+  if(hearts<=0){ running=false; setTimeout(run? ()=>endRun(false) : gameOver,700); }
+}
+
+// ───────── 그리기 ─────────
+function drawGrid(){
+  ctx.clearRect(0,0,W,W);
+  ctx.lineWidth=1;
+  for(let i=-N;i<=N;i++){
+    ctx.strokeStyle= i===0? "rgba(232,238,247,.75)" : "rgba(120,140,190,.18)";
+    ctx.lineWidth= i===0?1.6:1;
+    ctx.beginPath(); ctx.moveTo(px(i),py(N+.6)); ctx.lineTo(px(i),py(-N-.6)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px(-N-.6),py(i)); ctx.lineTo(px(N+.6),py(i)); ctx.stroke();
+  }
+  ctx.fillStyle="rgba(200,210,235,.55)"; ctx.font=`${Math.max(9,sc*.32)}px sans-serif`; ctx.textAlign="center"; ctx.textBaseline="top";
+  for(let i=-N;i<=N;i++){ if(i===0||i%5) continue; ctx.fillText(i,px(i),py(0)+3); }
+  ctx.textAlign="right"; ctx.textBaseline="middle";
+  for(let i=-N;i<=N;i++){ if(i===0||i%5) continue; ctx.fillText(i,px(0)-4,py(i)); }
+  ctx.textAlign="left"; ctx.fillText("x",px(N+.62)-sc*.25,py(0)-sc*.3); ctx.fillText("y",px(0)+5,py(N+.55));
+  ctx.textAlign="right"; ctx.textBaseline="top"; ctx.fillText("O",px(0)-3,py(0)+3);
+  // 격자점
+  ctx.fillStyle="rgba(150,170,215,.28)";
+  for(let x=-N;x<=N;x++)for(let y=-N;y<=N;y++){ ctx.beginPath(); ctx.arc(px(x),py(y),1.3,0,7); ctx.fill(); }
+}
+function drawPiece(p,now){
+  const ox=p.sx*p.dx*p.move, oy=p.sx*p.dy*p.move;
+  let shx=0, shy=0;
+  if(p.shake>0){ const k=Math.sin(now/22)*p.shake*0.12; shx=p.sx*p.dx*k; shy=p.sy*0+p.sx*p.dy*k; }
+  const t=tailOf(p), h=headOf(p);
+  const x1=px(t[0]+ox+shx), y1=py(t[1]+oy+shy), x2=px(h[0]+ox+shx), y2=py(h[1]+oy+shy);
+  ctx.lineCap="round"; ctx.strokeStyle=p.color; ctx.lineWidth=Math.max(4,sc*.2);
+  ctx.globalAlpha = p.move>0? Math.max(0,1-p.move/14):1;
+  ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
+  // 화살촉
+  const ang=Math.atan2(y2-y1,x2-x1), hs=Math.max(9,sc*.42);
+  ctx.fillStyle=p.color; ctx.beginPath();
+  ctx.moveTo(x2+Math.cos(ang)*hs*.55, y2+Math.sin(ang)*hs*.55);
+  ctx.lineTo(x2+Math.cos(ang+2.5)*hs, y2+Math.sin(ang+2.5)*hs);
+  ctx.lineTo(x2+Math.cos(ang-2.5)*hs, y2+Math.sin(ang-2.5)*hs);
+  ctx.closePath(); ctx.fill();
+  // 꼬리 점
+  ctx.beginPath(); ctx.arc(x1,y1,Math.max(3,sc*.13),0,7); ctx.fill();
+  ctx.globalAlpha=1;
+}
+function drawHint(p){
+  // 꼬리에서 오른쪽(x 증가) 방향으로 증가량 삼각형
+  const [dy,dx]=S[p.key];
+  const t=tailOf(p), h=headOf(p);
+  const a = t[0]<=h[0]? t : h;               // 왼쪽 끝에서 시작
+  const b=[a[0]+dx, a[1]+dy];
+  ctx.setLineDash([4,3]); ctx.lineWidth=2; ctx.strokeStyle="#ffffff";
+  ctx.beginPath(); ctx.moveTo(px(a[0]),py(a[1])); ctx.lineTo(px(b[0]),py(a[1])); ctx.lineTo(px(b[0]),py(b[1])); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.font=`bold ${Math.max(11,sc*.38)}px sans-serif`; ctx.fillStyle="#fff"; ctx.textAlign="center"; ctx.textBaseline="middle";
+  const bx=(px(a[0])+px(b[0]))/2, by=py(a[1])+(dy>=0? sc*.35 : -sc*.35);
+  label(String(dx), bx, by);
+  if(dy!==0) label(String(dy).replace("-","−"), px(b[0])+sc*.38, (py(a[1])+py(b[1]))/2);
+}
+function label(t,x,y){ ctx.fillStyle="rgba(11,19,38,.85)"; const w=ctx.measureText(t).width+8; ctx.fillRect(x-w/2,y-9,w,18); ctx.fillStyle="#fff"; ctx.fillText(t,x,y); }
+
+let last=0;
+function loop(now){
+  const dt=Math.min(50, now-(last||now)); last=now;
+  if(running){ elapsed=(now-t0)/1000; document.getElementById("timer").textContent=elapsed.toFixed(1)+"초"; }
+  let changed=false;
+  for(const p of pieces){
+    if(p.gone) continue;
+    if(p.move>0){ p.move+= dt*0.022*(1+p.move*.15); if(p.move>14){ p.gone=true; changed=true; } }
+    if(p.shake>0){ p.shake=Math.max(0,p.shake-dt/450); }
+  }
+  if(changed){ updHud(); buildPad(); if(running && pieces.every(p=>p.gone)) (run? boardCleared() : clearStage()); }
+  if(attract && now>nextAttract){
+    nextAttract=now+700;
+    const free=pieces.filter(p=>!p.gone && p.move===0 && !blockerOf(p,pieces));
+    if(free.length) free[Math.floor(Math.random()*free.length)].move=0.0001;
+    else if(pieces.every(p=>p.gone)){ R=Math.random; pieces=makeBoard(3); nextAttract=now+900; }
+  }
+  drawGrid();
+  for(const p of pieces) if(!p.gone) drawPiece(p,now);
+  if(now<hintUntil) for(const p of pieces) if(!p.gone && p.move===0) drawHint(p);
+  requestAnimationFrame(loop);
+}
+
+// ───────── 화면 흐름 ─────────
+const ov=document.getElementById("ov"), card=document.getElementById("ovCard");
+function show(html, hero=false){ card.innerHTML=html; ov.classList.toggle("hero",hero); ov.classList.remove("hidden"); ov.scrollTop=0; if(!hero) attract=false; }
+function hide(){ ov.classList.add("hidden"); ov.classList.remove("hero"); attract=false; }
+
+function startLevel(n, withIntro=true){
+  lv=n; pieces=makeBoard(lv); hearts=3; combo=0; elapsed=0; running=false;
+  updHud(); buildPad(); setMsg("");
+  const L=LEVELS[Math.min(lv,LEVELS.length-1)];
+  if(withIntro && lv<LEVELS.length){
+    show(`<h2>${lv+1}단계</h2><div class="big">${L.intro}</div><button class="btn" id="go">시작!</button>`);
+    document.getElementById("go").onclick=()=>{ hide(); begin(); };
+  }else begin();
+}
+function begin(){ running=true; t0=performance.now(); hintUntil = lv===0? performance.now()+3500 : 0; if(lv===0) setMsg("점선 삼각형: 오른쪽으로 몇 칸, 위아래로 몇 칸?","var(--gold)"); }
+
+function clearStage(){
+  running=false; sfx.win();
+  const st=hearts, key=String(lv), time=elapsed.toFixed(1);
+  const newBest = !save.best[key] || elapsed < save.best[key];
+  if(newBest) save.best[key]=+time;
+  save.stars[key]=Math.max(save.stars[key]||0, st);
+  save.unlocked=Math.max(save.unlocked, lv+2);
+  persist();
+  const share = `기울기 탈출 ${lv+1}단계를 ${time}초에 깼어! ⭐${st}\nhttps://mathmap-hun.github.io/slope.html`;
+  show(`<h2><b>탈출 성공!</b></h2>
+    <div class="stars">${"⭐".repeat(st)}${"☆".repeat(3-st)}</div>
+    <p>${lv+1}단계 · ${time}초 ${newBest?"<b style='color:var(--mint)'>(최고 기록!)</b>":"(최고 "+save.best[key]+"초)"}</p>
+    <button class="btn" id="next">다음 단계 →</button>
+    <button class="btn sub" id="again">이 단계 다시 (새 판)</button>
+    <button class="btn sub" id="share">친구에게 도전장 보내기</button>`);
+  document.getElementById("next").onclick=()=>{ hide(); startLevel(lv+1); };
+  document.getElementById("again").onclick=()=>{ hide(); startLevel(lv,false); };
+  document.getElementById("share").onclick=()=>shareText(share);
+}
+function gameOver(){
+  show(`<h2>하트를 다 썼어요 😢</h2>
+    <p>틀린 순간 나온 <b>점선 삼각형</b>을 떠올려 보세요.<br>기울기 = (y의 증가량) ÷ (x의 증가량)</p>
+    <button class="btn" id="retry">다시 도전 (새 판)</button>
+    <button class="btn sub" id="lvl">단계 고르기</button>
+    ${blogBox()}`);
+  document.getElementById("retry").onclick=()=>{ hide(); startLevel(lv,false); };
+  document.getElementById("lvl").onclick=menu;
+}
+function menu(){
+  running=false; run=null;
+  let h=`<h2>기울기 <b>탈출</b></h2><p>단계를 고르세요. 1~5단계는 기울기, 6~8단계는 식(y = ax + b)이에요.</p><div class="levels">`;
+  for(let i=0;i<LEVELS.length;i++){
+    const lock = i+1>save.unlocked;
+    const st = save.stars[String(i)]||0;
+    h+=`<button data-l="${i}" class="${lock?"lock":""}">${lock?"🔒":i+1}<small>${st?"⭐".repeat(st):"&nbsp;"}</small></button>`;
+  }
+  h+=`</div>${save.unlocked>LEVELS.length?'<button class="btn" id="inf">무한 모드 (점점 어려워져요)</button>':""}
+     <button class="btn sub" id="howto">게임 방법</button>
+     <button class="btn sub" id="toHome">처음 화면 (오늘의 도전 · 점수판)</button>`;
+  show(h);
+  document.getElementById("toHome").onclick=home;
+  card.querySelectorAll(".levels button").forEach(b=>b.onclick=()=>{ const i=+b.dataset.l; if(i+1>save.unlocked) return; hide(); startLevel(i); });
+  const inf=document.getElementById("inf"); if(inf) inf.onclick=()=>{ hide(); startLevel(LEVELS.length); };
+  document.getElementById("howto").onclick=howto;
+}
+function howto(){
+  show(`<h2>게임 방법</h2><div class="big">
+  ① 판 위의 화살표 직선은 <b>화살촉 방향</b>으로만 빠져나가요.<br>
+  ② 아래 버튼에서 <b>기울기</b>를 누르면 그 기울기의 직선이 한꺼번에 움직여요.<br>
+  ③ 앞에 다른 직선이 있으면 <b>막혀요</b>. 막는 직선부터 빼내세요.<br>
+  ④ 없는 기울기를 누르거나 다 막혀 있으면 하트 −1.<br>
+  ⑤ <b>기울기가 같은 직선은 평행</b>(y절편도 같으면 겹침) → 한 번에 같이 빠져요!</div>
+  <button class="btn" id="ok">알겠어요</button>`);
+  document.getElementById("ok").onclick=home;
+}
+async function shareText(t){
+  try{ if(navigator.share){ await navigator.share({text:t}); return; } }catch(e){ return; }
+  try{ await navigator.clipboard.writeText(t); setMsg("도전장 문구를 복사했어요. 카톡에 붙여 넣으세요!","var(--mint)"); }catch(e){ prompt("복사해서 보내세요", t); }
+}
+
+document.getElementById("hintBtn").onclick=()=>{ hintUntil=performance.now()+2500; };
+document.getElementById("menuBtn").onclick=()=>{ if(run && !confirm("도전을 그만두고 처음 화면으로 갈까요? (점수는 저장되지 않아요)")) return; home(); };
+const sb=document.getElementById("soundBtn");
+function updSound(){ sb.textContent = save.sound? "🔊 소리":"🔇 소리"; }
+sb.onclick=()=>{ save.sound=!save.sound; persist(); updSound(); save.sound? bgmOn() : bgmOff(); };
+// 첫 터치(어떤 버튼이든)에 배경음악 시작
+document.addEventListener("pointerdown", function first(){ bgmOn(); document.removeEventListener("pointerdown", first); }, {once:true});
+updSound();
+window.addEventListener("resize",resize);
+resize();
+requestAnimationFrame(loop);
+// ───────── 경쟁 모드 (오늘의 도전 · 무한 도전) ─────────
+const FB={key:'AIzaSyAEjhnHEeKKeL7YwrJ_1PtIKRRGGOT7hVA',doc:'projects/hamsu-games/databases/(default)/documents'};
+const FB_URL='https://firestore.googleapis.com/v1/'+FB.doc;
+const ONLINE=/(^|\.)github\.io$/.test(location.hostname);   // 점수판은 공식 사이트에서만
+const SITE='mathmap-hun.github.io';
+const K_NICK='hamsu-squad-nick';                            // 함수 스쿼드와 같은 닉네임을 씀
+const BAD=['시발','씨발','ㅅㅂ','병신','ㅄ','개새','좆','존나','fuck','shit','섹스','니애미','느금'];
+function cleanNick(n){n=(n||'').trim().slice(0,8);const low=n.toLowerCase().replace(/\s/g,'');return !n||BAD.some(w=>low.includes(w))?'익명':n}
+function todayKST(){return new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'}).replace(/-/g,'')}
+const GAME_DAILY=()=> 'slope-d-'+todayKST(), GAME_ENDLESS='slope-endless';
+function getNick(){ try{return localStorage.getItem(K_NICK)||"";}catch(e){return "";} }
+function setNick(v){ try{localStorage.setItem(K_NICK,v.trim());}catch(e){} }
+
+async function saveScore(nick,score,game){ if(!ONLINE) return false;
+  const id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);
+  const body={writes:[{update:{name:FB.doc+'/scores/'+id,fields:{nickname:{stringValue:nick},score:{integerValue:String(Math.max(0,Math.min(300000,Math.floor(score))))},game:{stringValue:game}}},
+    currentDocument:{exists:false},updateTransforms:[{fieldPath:'createdAt',setToServerValue:'REQUEST_TIME'}]}]};
+  const r=await fetch(FB_URL+':commit?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  return r.ok; }
+// 이 게임 기록만 골라 가져와서(game 같음 조건) 닉네임별 최고점으로 정렬
+async function fetchBoard(game){ if(!ONLINE) throw new Error('offline');
+  const q={structuredQuery:{from:[{collectionId:'scores'}],where:{fieldFilter:{field:{fieldPath:'game'},op:'EQUAL',value:{stringValue:game}}},limit:1000}};
+  const r=await fetch(FB_URL+':runQuery?key='+FB.key,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(q)});
+  if(!r.ok) throw new Error(r.status);
+  const rows=await r.json(), best={};
+  for(const x of rows){ const d=x.document; if(!d||!d.fields) continue;
+    const n=(d.fields.nickname||{}).stringValue||'익명', s=+((d.fields.score||{}).integerValue||0);
+    if(!best[n]||best[n]<s) best[n]=s; }
+  return Object.entries(best).map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s);
+}
+function esc(t){return String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+function startRun(type){
+  const nickIn=document.getElementById("nick");
+  const nick=cleanNick(nickIn? nickIn.value : getNick());
+  if(nickIn) setNick(nickIn.value);
+  run={type, idx:0, score:0, nick, boards:[]};
+  hearts=3; hide(); nextRunBoard();
+}
+function nextRunBoard(){
+  if(run.type==="daily"){
+    const lvIdx=DAILY[run.idx];
+    R=mulberry32(parseInt(todayKST(),10)*10+run.idx);       // 날짜+판 번호로 고정
+    lv=lvIdx; pieces=makeBoard(lv); R=Math.random;
+  }else{
+    lv=run.idx; R=Math.random; pieces=makeBoard(lv);          // 무한 도전: 1단계부터 점점 어렵게
+  }
+  combo=0; updHud(); buildPad();
+  setMsg((run.type==="daily"?"📅 ":"♾️ ")+(run.idx+1)+"판 시작!","var(--gold)");
+  running=true; t0=performance.now();
+}
+function boardCleared(){
+  running=false; sfx.win();
+  const sec=(performance.now()-t0)/1000;
+  const pts=100+Math.max(0,Math.round((40-sec)*5));        // 판마다 100점 + 빠를수록 보너스(최대 200)
+  run.score+=pts; run.boards.push(+sec.toFixed(1)); run.idx++;
+  setMsg("+"+pts+"점! ("+sec.toFixed(1)+"초)","var(--mint)"); updHud();
+  if(run.type==="daily" && run.idx>=DAILY.length){ setTimeout(()=>endRun(true),700); return; }
+  setTimeout(nextRunBoard,900);
+}
+function endRun(cleared){
+  running=false;
+  const r=run; if(!r) return;
+  if(cleared) r.score+=hearts*100;                           // 다 깨면 남은 하트마다 100점
+  const game = r.type==="daily"? GAME_DAILY() : GAME_ENDLESS;
+  const title = r.type==="daily" ? (cleared?"오늘의 도전 성공!":"오늘의 도전 끝") : "무한 도전 끝";
+  const detail = r.type==="daily" ? `${r.boards.length}/${DAILY.length}판 · 남은 하트 ${Math.max(0,hearts)}` : `${r.boards.length}판 통과`;
+  const share = `[기울기 탈출 ${r.type==="daily"?"오늘의 도전":"무한 도전"}] ${r.nick} ${r.score}점 (${detail})\n나보다 잘할 수 있어? https://${SITE}/slope.html`;
+  show(`<h2><b>${title}</b></h2>
+    <div class="stars" style="font-size:40px;color:var(--gold)">${r.score}점</div>
+    <p>${esc(r.nick)} · ${detail}</p>
+    <p id="online">${ONLINE?"점수판에 저장하는 중…":"공식 사이트("+SITE+")에서 하면 점수판에 올라가요."}</p>
+    <button class="btn" id="board">🏆 점수판 보기</button>
+    <button class="btn sub" id="again">다시 도전</button>
+    <button class="btn sub" id="share">친구에게 도전장 보내기</button>
+    <button class="btn sub" id="home">처음 화면</button>
+    ${blogBox()}`);
+  document.getElementById("board").onclick=()=>showBoard(r.type);
+  document.getElementById("again").onclick=()=>startRun(r.type);
+  document.getElementById("share").onclick=()=>shareText(share);
+  document.getElementById("home").onclick=home;
+  if(ONLINE){
+    saveScore(r.nick, r.score, game).then(ok=>{ if(!ok) throw 0; return fetchBoard(game); })
+      .then(list=>{ const i=list.findIndex(x=>x.n===r.nick); const el=document.getElementById("online");
+        if(el) el.textContent=(r.type==="daily"?"📅 오늘 ":"♾️ 전체 ")+(i>=0?(i+1)+"등":"")+" · 점수판에 저장됐어요!"; })
+      .catch(()=>{ const el=document.getElementById("online"); if(el) el.textContent="점수판 저장에 실패했어요. 인터넷 연결을 확인해 주세요."; });
+  }
+  run=null;
+}
+async function showBoard(type){
+  const game = type==="daily"? GAME_DAILY() : GAME_ENDLESS;
+  const me=cleanNick(getNick());
+  const tabs=`<div style="display:flex;gap:6px;margin:8px 0">
+    <button class="btn sub" style="margin:0;${type==="daily"?"border-color:var(--gold);color:var(--gold)":""}" id="tD">📅 오늘의 도전</button>
+    <button class="btn sub" style="margin:0;${type!=="daily"?"border-color:var(--gold);color:var(--gold)":""}" id="tE">♾️ 무한 도전</button></div>`;
+  const frame=(inner)=>`<h2>🏆 점수판</h2>${tabs}<div class="big" style="padding:8px 12px">${inner}</div><button class="btn sub" id="back">처음 화면</button>`;
+  const wire=()=>{ document.getElementById("tD").onclick=()=>showBoard("daily"); document.getElementById("tE").onclick=()=>showBoard("endless"); document.getElementById("back").onclick=home; };
+  if(!ONLINE){ show(frame("점수판은 공식 사이트("+SITE+")에서 열려요.")); wire(); return; }
+  show(frame("불러오는 중…")); wire();
+  try{
+    const list=(await fetchBoard(game)).slice(0,10);
+    const rows = list.length? list.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #22325a;${x.n===me?"color:var(--gold);font-weight:800":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} ${esc(x.n)}</span><b>${x.s}점</b></div>`).join("")
+      : (type==="daily"? "오늘 첫 번째 도전자가 되어 보세요!" : "아직 기록이 없어요.");
+    const note = type==="daily"? `<p style="margin:0 0 4px">${todayKST().slice(4,6)}월 ${todayKST().slice(6)}일 · 모두 같은 5판</p>` : `<p style="margin:0 0 4px">전체 TOP 10</p>`;
+    show(frame(note+rows)); wire();
+  }catch(e){ show(frame("점수판을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.")); wire(); }
+}
+
+const BLOG_N='https://blog.naver.com/mathmap_hun', BLOG_T='https://mathmap-hun.tistory.com';
+const POST_M2='https://blog.naver.com/mathmap_hun/224487570064';   // 중2 일차함수와 일차방정식의 관계 글
+
+// 끝 화면 아래 블로그 안내
+function blogBox(){
+  return `<div class="maker" style="margin-top:14px">
+    <div class="nm" style="font-size:14px">📘 일차함수가 헷갈리면?<small>수학지도 훈쌤 블로그에서 개념을 보고 다시 도전해요.</small></div>
+    <div class="links">
+      <a class="nv" href="${POST_M2}" target="_blank" rel="noopener">중2 일차함수와 일차방정식 글<small>네이버 블로그 →</small></a>
+      <a class="ts" href="${BLOG_T}" target="_blank" rel="noopener">티스토리<small>mathmap-hun.tistory.com</small></a>
+    </div></div>`;
+}
+
+// 첫 화면: 게임 소개 + 만든 사람(수학지도 훈쌤) + 블로그 주소
+function home(){
+  running=false; run=null;
+  R=Math.random; lv=2; pieces=makeBoard(3); hearts=3; updHud(); buildPad(); setMsg("");
+  const logoArrow=`<svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><path d="M6 40 L36 10" stroke="#4fe3a5" stroke-width="6" stroke-linecap="round"/><path d="M27 8 L39 7 L38 19 Z" fill="#4fe3a5"/></svg>`;
+  show(`
+    <div class="badge">📐 중2 일차함수 · 1분 퍼즐</div>
+    <div class="logo"><span class="a">기울기</span><br><span class="b">탈출</span>${logoArrow}</div>
+    <div class="tag">얽힌 직선을 <b style="color:var(--gold)">기울기</b>로 하나씩 빼내라!<small>기울기를 잘못 읽으면 직선이 꽉 막혀요. 순서까지 생각해야 탈출!</small></div>
+    <div class="today" id="todayTop">${ONLINE?"📅 오늘의 1등을 불러오는 중…":"📅 매일 새 문제 · 오늘 1등에 도전!"}</div>
+    <button class="btn start" id="startBtn">게임 시작 ▶</button>
+    <div class="trust"><span>✔ 가입·설치 없음</span><span>✔ 개인정보 안 물어요</span><span>✔ 점수판엔 닉네임·점수만</span></div>
+    <div class="maker">
+      <div class="who"><div class="av">훈쌤</div>
+        <div class="nm">수학지도 훈쌤이 만든 게임<small>함수가 어려운 친구들을 위해 만들었어요. 학부모님도 같이 보세요.</small></div></div>
+      <div class="links">
+        <a class="nv" href="${BLOG_N}" target="_blank" rel="noopener">네이버 블로그<small>blog.naver.com/mathmap_hun</small></a>
+        <a class="ts" href="${BLOG_T}" target="_blank" rel="noopener">티스토리<small>mathmap-hun.tistory.com</small></a>
+      </div>
+    </div>`, true);
+  attract=true; nextAttract=performance.now()+500;
+  document.getElementById("startBtn").onclick=modeSelect;
+  if(ONLINE){
+    fetchBoard(GAME_DAILY()).then(list=>{ const el=document.getElementById("todayTop"); if(!el) return;
+      el.innerHTML = list.length? `📅 오늘의 1등 <b>${esc(list[0].n)}</b> · ${list[0].s}점 — 이길 수 있어?` : "📅 오늘 첫 번째 도전자가 되어 보세요!"; })
+      .catch(()=>{ const el=document.getElementById("todayTop"); if(el) el.textContent="📅 매일 새 문제 · 오늘 1등에 도전!"; });
+  }
+}
+
+// 모드 고르기 (닉네임은 여기서)
+function modeSelect(){
+  running=false; run=null;
+  show(`<h2>기울기 <b>탈출</b></h2>
+    <p>닉네임을 정하고 모드를 고르세요</p>
+    <input id="nick" maxlength="8" placeholder="닉네임 (8자까지)" value="${esc(getNick())}"
+      style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f1a33;color:var(--text);font-size:16px;font-family:inherit;text-align:center;margin-top:4px">
+    <button class="btn" id="daily">📅 오늘의 도전<br><small style="font-weight:700;font-size:12px">오늘은 모두 같은 5판 · 오늘 1등은 누구?</small></button>
+    <button class="btn" id="endless" style="background:var(--mint);box-shadow:0 4px 0 #2a9e6f">♾️ 무한 도전<br><small style="font-weight:700;font-size:12px">하트 3개로 몇 판까지 갈 수 있을까?</small></button>
+    <button class="btn sub" id="practice">연습하기 (단계별 · ${Math.min(save.unlocked,LEVELS.length)}단계까지 열림)</button>
+    <button class="btn sub" id="lb">🏆 점수판</button>
+    <button class="btn sub" id="how">게임 방법</button>
+    <button class="btn sub" id="back0">← 첫 화면</button>`);
+  document.getElementById("back0").onclick=home;
+  document.getElementById("daily").onclick=()=>startRun("daily");
+  document.getElementById("endless").onclick=()=>startRun("endless");
+  document.getElementById("practice").onclick=menu;
+  document.getElementById("lb").onclick=()=>{ const v=document.getElementById("nick").value; setNick(v); showBoard("daily"); };
+  document.getElementById("how").onclick=howto;
+}
+home();
+</script>
+</body>
+</html>
