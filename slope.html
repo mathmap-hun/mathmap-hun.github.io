@@ -38,8 +38,9 @@ canvas{display:block;margin:0 auto;background:#0b1326;border-radius:14px;touch-a
 .pad button.used{opacity:.35}
 .tools{display:flex;gap:8px;margin-top:10px}
 .tools button{flex:1;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:10px;padding:8px;font-size:13px;font-weight:700}
-.overlay{position:fixed;inset:0;background:rgba(6,10,22,.82);display:flex;align-items:center;justify-content:center;z-index:10;padding:16px}
-.card{background:var(--panel);border-radius:18px;padding:20px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4)}
+.overlay{position:fixed;inset:0;background:rgba(6,10,22,.82);display:flex;align-items:flex-start;justify-content:center;z-index:10;padding:16px;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.card{background:var(--panel);border-radius:18px;padding:20px 18px;max-width:420px;width:100%;text-align:center;box-shadow:0 10px 40px rgba(0,0,0,.4);margin:auto 0}
+.boardList{max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .card h2{margin:0 0 6px;font-size:24px}
 .card h2 b{color:var(--gold)}
 .card p{color:var(--dim);font-size:14px;line-height:1.6;margin:8px 0}
@@ -104,7 +105,7 @@ canvas{display:block;margin:0 auto;background:#0b1326;border-radius:14px;touch-a
     <button id="soundBtn">🔊 소리</button>
   </div>
   <div class="foot">
-    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3.1<br>
+    만든 사람 <b style="color:var(--text)">수학지도 훈쌤</b> · 중2 일차함수 게임 · 버전 0.3.2<br>
     <a href="https://blog.naver.com/mathmap_hun" target="_blank">blog.naver.com/mathmap_hun</a> ·
     <a href="https://mathmap-hun.tistory.com" target="_blank">mathmap-hun.tistory.com</a><br>
     <a href="./">고1 함수 게임 「함수 스쿼드」도 해 보기 →</a>
@@ -614,11 +615,15 @@ async function showBoard(type){
   if(!ONLINE){ show(frame("점수판은 공식 사이트("+SITE+")에서 열려요.")); wire(); return; }
   show(frame("불러오는 중…")); wire();
   try{
-    const list=(await fetchBoard(game)).slice(0,10);
-    const rows = list.length? list.map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #22325a;${x.n===me?"color:var(--gold);font-weight:800":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} ${esc(x.n)}</span><b>${x.s}점</b></div>`).join("")
+    const all=await fetchBoard(game), TOP=30, list=all.slice(0,TOP);
+    const row=(x,i)=>`<div style="display:flex;justify-content:space-between;padding:5px 2px;border-bottom:1px solid #22325a;${x.n===me?"color:var(--gold);font-weight:800":""}"><span>${["🥇","🥈","🥉"][i]||(i+1)+"."} ${esc(x.n)}</span><b>${x.s}점</b></div>`;
+    let rows = list.length? list.map(row).join("")
       : (type==="daily"? "오늘 첫 번째 도전자가 되어 보세요!" : "아직 기록이 없어요.");
-    const note = type==="daily"? `<p style="margin:0 0 4px">${todayKST().slice(4,6)}월 ${todayKST().slice(6)}일 · 모두 같은 5판</p>` : `<p style="margin:0 0 4px">전체 TOP 10</p>`;
-    show(frame(note+rows)); wire();
+    const myIdx=all.findIndex(x=>x.n===me);
+    if(myIdx>=TOP) rows+=`<div style="text-align:center;color:var(--dim);padding:4px">⋯</div>`+row(all[myIdx],myIdx);   // 30위 밖이면 내 순위도 보여 줌
+    const cnt = all.length? ` · ${all.length}명 도전` : "";
+    const note = type==="daily"? `<p style="margin:0 0 4px">${todayKST().slice(4,6)}월 ${todayKST().slice(6)}일 · 모두 같은 5판${cnt}</p>` : `<p style="margin:0 0 4px">전체 TOP ${TOP}${cnt}</p>`;
+    show(frame(note+`<div class="boardList">${rows}</div>`)); wire();
   }catch(e){ show(frame("점수판을 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.")); wire(); }
 }
 
