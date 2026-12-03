@@ -366,7 +366,7 @@ function buildFloor(N){
   const f=textPlane('앞',1.3,'#1b2240','#ffd84d');f.position.set(0,.01,N/2+.5);marks.add(f);
   const b=textPlane('뒤',1,'#9fb3d9');b.position.set(0,.01,-N/2-.45);marks.add(b);
   const l=textPlane('왼쪽',1.2,'#9fb3d9');l.position.set(-N/2-.62,.01,0);l.rotation.y=PI/2;marks.add(l);
-  const r=textPlane('오른쪽',1.3,'#9fb3d9');r.position.set(N/2+.68,.01,0);r.rotation.y=-PI/2;marks.add(r);
+  const r=textPlane('오른쪽',1.3,'#9fb3d9');r.position.set(N/2+.68,.01,0);r.rotation.y=PI/2;marks.add(r);
 }
 function setBoard(N,maxH,h){W.fit=false;W.topH=0;W.N=N;W.maxH=maxH;W.h=h?clone(h):zeros(N);W.undo=[];W.sol=false;buildFloor(N);rebuild();frame()}
 function setHeights(h,sol){W.h=clone(h);W.sol=!!sol;rebuild()}
