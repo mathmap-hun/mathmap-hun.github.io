@@ -609,7 +609,7 @@ let now=0;
 const later=(s,fn)=>G.timers.push({t:now+s,fn});
 const level=()=>Math.min(5,G.startLv+Math.floor(G.rank/4));
 function addMistake(p){if(!p||G.miss.some(m=>m.q===p.q))return;G.miss.push({q:p.q,a:p.a})}
-const ramp=()=>Math.min(2.6,1+G.el/48);
+const ramp=()=>Math.min(2.2,1+G.el/70); /* 12-11 난이도 조금 낮춤: 48→70초, 최대 2.6→2.2 */
 
 let toastTO=0;
 function toast(msg,cls='ok',ms=1300){const t=$('toast');t.textContent=msg;t.className='show '+cls;clearTimeout(toastTO);toastTO=setTimeout(()=>t.className=cls,ms)}
@@ -667,7 +667,7 @@ function spawnFoe(kind){
   let x;do x=pick([-5,-2.5,0,2.5,5]);while(x===lastX&&kind!=='missile');lastX=x;
   if(kind==='missile')x=pick([-3,0,3]);
   ch.baseX=x;ch.g.position.set(x,T.fly||0,kind==='missile'?-60:-46);ch.z0=ch.g.position.z;
-  ch.speed=T.speed*ramp()*(0.9+Math.random()*.2);ch.target=-7;
+  ch.speed=T.speed*.9*ramp()*(0.9+Math.random()*.2);ch.target=-7;
   if(kind==='missile'){banner('🚀 미사일 경보!','맞히면 +'+Math.round(100*LVM[Math.min(5,level()+2)])+'점 · 놓치면 방벽 크게 깎임');sfx.alarm();assignProblem(true);return}
   if(!prob){if(alive().length>=2)assignProblem();else{ch.num=null;setLabel(ch,'?','#6a6a7a','#fff')}}
   else{const used=new Set(alive().filter(c=>c!==ch&&c.num!=null).map(c=>c.num));used.add(prob.a);ch.num=distractor(prob.a,used);setLabel(ch,S(ch.num))}
@@ -793,7 +793,7 @@ function clearField(){for(const c of chars.slice())removeFoe(c);G.timers=[];prob
 function showStart(){$('endScr').hidden=true;$('boardScr').hidden=true;$('startScr').hidden=false;loadTop1()}
 function startGame(){
   ensureAudio();clearField();setNick($('nick').value);
-  Object.assign(G,{on:true,score:0,hp:100,rank:0,startLv:pickLv,ok:0,bad:0,miss:[],energy:5,shake:0,combo:0,maxCombo:0,el:0,spawnT:.6,missileT:22,nick:cleanNick($('nick').value),saved:false});
+  Object.assign(G,{on:true,score:0,hp:100,rank:0,startLv:pickLv,ok:0,bad:0,miss:[],energy:5,shake:0,combo:0,maxCombo:0,el:0,spawnT:.8,missileT:30,nick:cleanNick($('nick').value),saved:false});
   $('startScr').hidden=true;$('endScr').hidden=true;$('boardScr').hidden=true;$('hud').hidden=false;hud();setMission();
   banner('출동!','답이 적힌 적을 쏴라');bgmStart();
 }
@@ -837,11 +837,11 @@ function frame(ts){
   if(G.on){now+=dt;G.el+=dt;
     for(let i=0;i<G.timers.length;){const tm=G.timers[i];if(tm.t<=now){G.timers.splice(i,1);tm.fn()}else i++}
     G.energy=Math.min(5,G.energy+dt*2);$('enBar').style.width=(G.energy/5*100)+'%';
-    const al=alive(),maxA=Math.min(6,3+Math.floor(G.el/25));
+    const al=alive(),maxA=Math.min(5,3+Math.floor(G.el/35));
     G.spawnT-=dt;
-    if(G.spawnT<=0&&al.length<maxA){spawnFoe(pickKind());G.spawnT=Math.max(.9,2.6/ramp()+Math.random()*.6)}
+    if(G.spawnT<=0&&al.length<maxA){spawnFoe(pickKind());G.spawnT=Math.max(1.2,2.9/ramp()+Math.random()*.6)}
     G.missileT-=dt;
-    if(G.missileT<=0){if(!chars.some(c=>c.kind==='missile'&&!c.dying))spawnFoe('missile');G.missileT=18+Math.random()*10}
+    if(G.missileT<=0){if(!chars.some(c=>c.kind==='missile'&&!c.dying))spawnFoe('missile');G.missileT=24+Math.random()*10}
     if(!prob&&al.length>=2)assignProblem();
     danger=al.length>=4||al.some(c=>c.kind==='missile')||G.hp<=40||al.some(c=>c.g.position.z>-15);
   }
