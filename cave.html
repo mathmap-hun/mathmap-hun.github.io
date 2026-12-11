@@ -543,7 +543,7 @@ function knock(ch,color){ch.dying=.001;ch.label.visible=false;ch.stick.visible=f
 let AC=null,muted=false,master=null,verb=null;
 try{muted=localStorage.getItem(K_MUTE)==='1'}catch(e){}
 function ensureAudio(){
-  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.9;master.connect(AC.destination);
+  if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();master=AC.createGain();master.gain.value=.8;const lim=AC.createDynamicsCompressor();lim.threshold.value=-10;lim.knee.value=6;lim.ratio.value=12;lim.attack.value=.003;lim.release.value=.2;master.connect(lim).connect(AC.destination);
     verb=AC.createConvolver();const len=AC.sampleRate*1.4,ir=AC.createBuffer(2,len,AC.sampleRate);
     for(let c=0;c<2;c++){const d=ir.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,3)}
     verb.buffer=ir;const vg=AC.createGain();vg.gain.value=.35;verb.connect(vg).connect(master)}catch(e){}}
@@ -582,14 +582,23 @@ const sfx={
 };
 
 /* 배경음악: 평소 곡 ↔ 몰려올 때 곡, 위험할수록 빨라짐 */
-const BGM={a:new Audio('cave_bgm.mp3'),b:new Audio('cave_swarm.mp3'),on:false,va:0,vb:0};
-for(const k of['a','b']){BGM[k].loop=true;BGM[k].volume=0;BGM[k].preload='auto';try{BGM[k].preservesPitch=true}catch(e){}}
+const BGM={a:new Audio('cave_bgm.mp3'),b:new Audio('cave_swarm.mp3'),on:false,va:0,vb:0,rate:1,sa:-1,sb:-1};
+for(const k of['a','b']){BGM[k].loop=true;BGM[k].volume=0;BGM[k].preload='auto';try{BGM[k].preservesPitch=false;BGM[k].mozPreservesPitch=false;BGM[k].webkitPreservesPitch=false}catch(e){}}
 function bgmStart(){BGM.on=true;if(muted)return;for(const k of['a','b']){const p=BGM[k].play();if(p&&p.catch)p.catch(()=>{})}}
-function bgmStop(){BGM.on=false;for(const k of['a','b']){BGM[k].pause();BGM[k].currentTime=0;BGM[k].volume=0}BGM.va=BGM.vb=0}
+function bgmStop(){BGM.on=false;for(const k of['a','b']){BGM[k].pause();BGM[k].currentTime=0;BGM[k].volume=0;BGM[k].playbackRate=1}BGM.va=BGM.vb=0;BGM.rate=1;BGM.sa=BGM.sb=-1}
 function bgmUpdate(dt,danger,rate){
-  const ta=BGM.on&&!muted?(danger?0:.5):0,tb=BGM.on&&!muted?(danger?.6:0):0,k=Math.min(1,dt*1.8);
+  const ta=BGM.on&&!muted?(danger?0:.42):0,tb=BGM.on&&!muted?(danger?.5:0):0,k=Math.min(1,dt*1.8);
   BGM.va+=(ta-BGM.va)*k;BGM.vb+=(tb-BGM.vb)*k;
-  try{BGM.a.volume=Math.max(0,Math.min(1,BGM.va));BGM.b.volume=Math.max(0,Math.min(1,BGM.vb));BGM.a.playbackRate=rate;BGM.b.playbackRate=rate}catch(e){}
+  /* 음악 깨짐 고침(12-11): 빠르기를 매 화면마다 조금씩 바꾸면 소리가 지직거림 → 3단계로만, 바뀔 때만 한 번 */
+  const r=Math.min(1.09,Math.round((rate-1)/.03)*.03+1);
+  try{
+    const a=Math.round(Math.max(0,Math.min(1,BGM.va))*50)/50,b=Math.round(Math.max(0,Math.min(1,BGM.vb))*50)/50;
+    if(a!==BGM.sa){BGM.a.volume=a;BGM.sa=a}
+    if(b!==BGM.sb){BGM.b.volume=b;BGM.sb=b}
+    if(r!==BGM.rate){BGM.rate=r;BGM.a.playbackRate=r;BGM.b.playbackRate=r}
+    if(BGM.on&&!muted){if(a===0&&!BGM.a.paused&&BGM.va<.01)BGM.a.pause();else if(a>0&&BGM.a.paused)BGM.a.play().catch(()=>{});
+      if(b===0&&!BGM.b.paused&&BGM.vb<.01)BGM.b.pause();else if(b>0&&BGM.b.paused)BGM.b.play().catch(()=>{})}
+  }catch(e){}
 }
 
 /* ================= 게임 상태 ================= */
