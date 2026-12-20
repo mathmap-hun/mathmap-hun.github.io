@@ -283,6 +283,17 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
     <div class="boardList" id="lbList"></div>
     <button class="btn sub" id="lbBack">처음 화면</button>
   </section>
+  <!-- 선생님이 보낸 문제 (#q=) -->
+  <section id="sq" class="screen" hidden>
+    <h2 class="ttl" style="font-size:1.5rem">🧑‍🏫 선생님이 보낸 문제</h2>
+    <div class="qcard"><span class="tag2" id="sqTag"></span><span class="q" id="sqText"></span><span class="hint" id="sqHint"></span></div>
+    <div class="vpanel" id="sqViews" hidden></div>
+    <div id="sqSlot"></div>
+    <div class="msg" id="sqMsg"></div>
+    <div id="sqAns" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input class="nick" id="sqIn" inputmode="numeric" maxlength="3" placeholder="몇 개? (숫자)"><button class="btn mint" id="sqGo" style="width:auto;padding:0 20px">확인</button></div>
+    <button class="btn mint" id="sqCheck" hidden>✔ 다 쌓았어요</button>
+    <button class="btn sub" id="sqHome">🎮 쌓기나무 게임 하러 가기</button>
+  </section>
 </div>
 
 <!-- 3D 무대: 첫 화면·자유 쌓기·게임 화면으로 옮겨 다님 -->
@@ -569,8 +580,8 @@ document.addEventListener('pointerdown',function first(){bgmOn();document.remove
 document.addEventListener('visibilitychange',()=>{document.hidden?bgmOff():bgmOn()});
 
 /* ================= 화면 ================= */
-const SCREENS=['home','mode','practice','how','free','game','over','lb'];
-function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);if(!['home','free','game'].includes(id))wrapEl.hidden=true;window.scrollTo(0,0)}
+const SCREENS=['home','mode','practice','how','free','game','over','lb','sq'];
+function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);if(!['home','free','game','sq'].includes(id))wrapEl.hidden=true;document.body.classList.toggle('wide',id==='cls');window.scrollTo(0,0)}
 function banner(t,s){$('bnT').textContent=t;$('bnS').textContent=s||'';const b=$('banner');b.hidden=false;const i=b.firstElementChild;i.style.animation='none';void i.offsetWidth;i.style.animation='';clearTimeout(banner.t);banner.t=setTimeout(()=>b.hidden=true,1300)}
 const DEMO=[[0,0,0,0],[0,1,2,0],[0,3,1,1],[0,2,0,0]];
 function home(){if(G)cancelAnimationFrame(G.raf);G=null;show('home');
@@ -718,6 +729,35 @@ async function showBoard(type){lbType=type;show('lb');$('lbD').setAttribute('ari
 async function share(t){try{if(navigator.share){await navigator.share({text:t});return}}catch(e){return}
   try{await navigator.clipboard.writeText(t);$('rOnline').textContent='도전장 문구를 복사했어요. 카톡에 붙여 넣으세요!'}catch(e){$('rOnline').textContent=t}}
 
+
+/* ================= 선생님이 보낸 문제 (#q=…) =================
+   주소 끝 #q=a + 종류(s 개수 맞히기, v 보고 쌓기, l 돌려 보기) + 바닥 크기(36진수 1자) + 칸마다 높이(36진수, h[i][j] i 바깥 j 안쪽) */
+function encodeQ(h,type){const N=h.length;let s='a'+type+N.toString(36);for(let i=0;i<N;i++)for(let j=0;j<N;j++)s+=Math.min(35,h[i][j]).toString(36);return s}
+function decodeQ(s){if(!/^a[slv][0-9a-z]+$/.test(s))return null;const type=s[1],N=parseInt(s[2],36);if(!(N>=2&&N<=12)||s.length!==3+N*N)return null;
+  const h=zeros(N);let p=3;for(let i=0;i<N;i++)for(let j=0;j<N;j++)h[i][j]=Math.min(10,parseInt(s[p++],36));return total(h)?{type,h}:null}
+let SQ=null;
+function openShared(){const m=/#q=([0-9a-z]+)/.exec(location.hash||'');if(!m)return false;const d=decodeQ(m[1]);if(!d)return false;
+  if(G){cancelAnimationFrame(G.raf);G=null}show('sq');const h=d.h,N=h.length,build=d.type==='v';SQ={h,type:d.type};
+  $('sqMsg').textContent='';$('sqMsg').className='msg';$('sqIn').value='';
+  mount({slot:'sqSlot',edit:build,views:true,count:build});W.onChange=null;
+  if(build)setBoard(N,10);else setBoard(N,10,h);W.fit=true;W.topH=-1;V.ty=1.1;rebuild();goView('iso',10);markView('');
+  $('sqViews').hidden=!build;if(build)renderViewPanel($('sqViews'),h,{nums:false,box:96});
+  $('sqAns').hidden=d.type!=='s';$('sqCheck').hidden=!build;
+  $('sqTag').textContent={s:'🔢 개수 맞히기',v:'🧱 보고 쌓기',l:'👀 돌려 보기'}[d.type];
+  $('sqText').textContent={s:'쌓기나무는 모두 몇 개일까요?',v:'위·앞·오른쪽 옆 모양대로 쌓아요',l:'손가락으로 돌려 보며 관찰해요'}[d.type];
+  $('sqHint').innerHTML={s:'손가락으로 돌려 보세요. <b>뒤나 아래에 숨은 나무</b>도 있어요!',v:'세 모양이 <b>모두</b> 같으면 정답! 다 쌓고 아래 단추를 눌러요.',l:'아래 단추로 <b>앞·옆·위</b>에서 본 모습도 볼 수 있어요.'}[d.type];
+  return true}
+$('sqGo').addEventListener('click',()=>{if(!SQ)return;const v=parseInt($('sqIn').value,10),a=total(SQ.h),m=$('sqMsg');
+  if(!(v>0)){m.textContent='숫자를 써 주세요.';m.className='msg bad';return}
+  if(v===a){sWin();m.textContent='정답! 모두 '+a+'개예요 👏';m.className='msg ok';$('sqViews').hidden=false;renderViewPanel($('sqViews'),SQ.h,{box:96})}
+  else{sBad();m.textContent='아니에요. 숨은 나무가 있는지 돌려 보며 다시 세어 봐요.';m.className='msg bad';host.classList.remove('shake');void host.offsetWidth;host.classList.add('shake')}});
+$('sqIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('sqGo').click()});
+$('sqCheck').addEventListener('click',()=>{if(!SQ)return;const m=$('sqMsg');if(!total(W.h)){toast('먼저 쌓아 보세요');return}const df=diffViews(W.h,SQ.h);
+  if(!df.length){sWin();m.textContent='정답! 세 방향 모두 똑같아요 ('+total(W.h)+'개)';m.className='msg ok'}
+  else{sBad();m.textContent=df.map(d=>DNAME[d]).join('·')+'에서 본 모양이 달라요.';m.className='msg bad'}});
+$('sqHome').addEventListener('click',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}SQ=null;home()});
+window.addEventListener('hashchange',()=>{openShared()});
+
 /* 버튼 */
 $('startBtn').addEventListener('click',modeSelect);
 $('mBack').addEventListener('click',home);
@@ -740,7 +780,7 @@ $('rFree').addEventListener('click',freeMode);
 $('rHome').addEventListener('click',home);
 $('lbD').addEventListener('click',()=>showBoard('daily'));$('lbE').addEventListener('click',()=>showBoard('endless'));
 $('lbBack').addEventListener('click',home);
-updSound();home();
+updSound();if(!openShared())home();
 
 /* 시험용(로컬에서만): 정답 판정 검사에 씀 */
 if(!ONLINE)window.__blocks={W,V,G:()=>G,colsOf,topM,viewM,solveViews,sameViews,genShape,makeProblem,setHeights,editAt,goView,
