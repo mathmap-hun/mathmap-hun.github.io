@@ -175,7 +175,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
       <div class="tile-M" style="animation-delay:.4s">ab</div><div class="tile-B" style="animation-delay:.55s">b²</div>
     </div>
     <div class="tag">전개는 <b style="color:var(--hi)">넓이</b>다! 칸을 타일로 채워 공식을 완성하라<small>(a−b)²의 −b는 빨간 변. 빨강 × 빨강은 무슨 색일까?</small></div>
-    <div class="today" id="todayTop">📅 매일 새 문제 · 오늘 1등에 도전!</div>
+    <div class="today" id="todayTop">🏆 무한 도전 · 전체 1등에 도전!</div>
     <button class="btn start" id="startBtn">게임 시작 ▶</button>
     <div class="trust"><span>✔ 가입·설치 없음</span><span>✔ 개인정보 안 물어요</span><span>✔ 점수판엔 닉네임·점수만</span></div>
     <div class="maker">
@@ -196,7 +196,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
     <h2 class="ttl">곱셈 <b>타일</b></h2>
     <p class="note" style="text-align:center">닉네임을 정하고 모드를 고르세요</p>
     <input id="nick" class="nick" maxlength="8" placeholder="닉네임 (8자까지)" autocomplete="off">
-    <button class="btn" id="mDaily">📅 오늘의 도전<small>오늘은 모두 같은 5문제 · 오늘 1등은 누구?</small></button>
+    <button class="btn" id="mDaily" style="display:none">📅 오늘의 도전<small>오늘은 모두 같은 5문제 · 오늘 1등은 누구?</small></button>
     <button class="btn mint" id="mEndless">♾️ 무한 도전<small>하트 3개로 몇 문제까지 갈 수 있을까?</small></button>
     <button class="btn sub" id="mPractice">연습하기 (단계별)</button>
     <button class="btn sub" id="mBoard">🏆 점수판</button>
@@ -222,7 +222,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
       <div class="legend"><span><i style="background:var(--tA)"></i>큰 정사각형</span><span><i style="background:var(--tM)"></i>직사각형</span><span><i style="background:var(--tB)"></i>작은 정사각형·수</span><span><i style="background:var(--tN)"></i>빼기(음수)</span></div>
       <p class="note">빼기는 빨간 변이에요. <b>−b는 통째로 한 문자!</b> 빨강 × 빨강은 빨강이 아니에요.</p>
       <p class="note">틀리면 하트가 하나 줄고, 문제마다 시간이 있어요. 빨리 맞힐수록 점수가 커요.</p>
-      <p class="note"><b>📅 오늘의 도전</b>: 오늘은 모두 같은 5문제. 다 풀면 남은 하트마다 보너스!<br><b>♾️ 무한 도전</b>: 하트 3개로 계속. 갈수록 어려워지고 시간이 줄어요.</p>
+      <p class="note"><b>♾️ 무한 도전</b>: 하트 3개로 계속. 갈수록 어려워지고 시간이 줄어요.</p>
     </div>
     <button class="btn" id="hOk">알겠어요</button>
   </section>
@@ -270,7 +270,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
   <!-- 점수판 -->
   <section id="lb" class="screen" hidden>
     <h2 class="ttl">🏆 점수판</h2>
-    <div class="tabs"><button class="tab" id="lbD" aria-pressed="true">📅 오늘의 도전</button><button class="tab" id="lbE" aria-pressed="false">♾️ 무한 도전</button></div>
+    <div class="tabs"><button class="tab" id="lbD" aria-pressed="true" style="display:none">📅 오늘의 도전</button><button class="tab" id="lbE" aria-pressed="false">♾️ 무한 도전</button></div>
     <p class="note" id="lbNote" style="text-align:center"></p>
     <div class="boardList" id="lbList"></div>
     <button class="btn sub" id="lbBack">처음 화면</button>
@@ -387,7 +387,7 @@ const SCREENS=['home','mode','practice','how','game','over','lb'];
 function show(id){SCREENS.forEach(s=>$(s).hidden=s!==id);window.scrollTo(0,0)}
 function banner(t,s){$('bnT').textContent=t;$('bnS').textContent=s||'';const b=$('banner');b.hidden=false;const i=b.firstElementChild;i.style.animation='none';void i.offsetWidth;i.style.animation='';clearTimeout(banner.t);banner.t=setTimeout(()=>b.hidden=true,1300)}
 function home(){if(G)cancelAnimationFrame(G.raf);G=null;show('home');
-  if(ONLINE)fetchBoard(GAME_DAILY()).then(l=>{$('todayTop').innerHTML=l.length?'📅 오늘의 1등 <b>'+esc(l[0].n)+'</b> · '+l[0].s+'점 — 이길 수 있어?':'📅 오늘 첫 번째 도전자가 되어 보세요!'}).catch(()=>{})}
+  if(ONLINE)fetchBoard(GAME_ENDLESS).then(l=>{$('todayTop').innerHTML=l.length?'🏆 전체 1등 <b>'+esc(l[0].n)+'</b> · '+l[0].s+'점 — 이길 수 있어?':'🏆 첫 번째 기록의 주인공이 되어 보세요!'}).catch(()=>{})}
 function modeSelect(){$('nick').value=getNick();show('mode')}
 function renderStages(){const box=$('stages');box.textContent='';let sum=0;
   STAGES.forEach((s,i)=>{const n=i+1,st=SAVE.stars[n]|0;sum+=st;const open=n===1||(SAVE.stars[n-1]|0)>0;
@@ -545,7 +545,7 @@ function finish(won){
   show('over')}
 
 /* 점수판 */
-let lbType='daily';
+let lbType='endless';
 async function showBoard(type){lbType=type;show('lb');$('lbD').setAttribute('aria-pressed',type==='daily');$('lbE').setAttribute('aria-pressed',type!=='daily');
   const list=$('lbList'),note=$('lbNote');list.textContent='';
   if(!ONLINE){note.textContent='점수판은 공식 사이트('+SITE+')에서 열려요.';return}
@@ -567,7 +567,7 @@ $('mBack').addEventListener('click',home);
 $('mDaily').addEventListener('click',()=>startRun('daily'));
 $('mEndless').addEventListener('click',()=>startRun('endless'));
 $('mPractice').addEventListener('click',()=>{setNick($('nick').value);renderStages();show('practice')});
-$('mBoard').addEventListener('click',()=>{setNick($('nick').value);showBoard('daily')});
+$('mBoard').addEventListener('click',()=>{setNick($('nick').value);showBoard('endless')});
 $('mHow').addEventListener('click',()=>show('how'));
 $('hOk').addEventListener('click',modeSelect);
 $('pBack').addEventListener('click',modeSelect);
@@ -575,7 +575,7 @@ $('btnNext').addEventListener('click',nextProblem);
 $('btnQuit').addEventListener('click',()=>{if(G&&G.mode!=='practice'&&!G.quitArmed){G.quitArmed=true;$('msg').textContent='한 번 더 누르면 처음 화면으로 나가요 (점수는 저장 안 돼요)';$('msg').className='msg bad';setTimeout(()=>{if(G)G.quitArmed=false},3000);return}home()});
 $('rAgain').addEventListener('click',()=>G.mode==='practice'?startPractice(G.stage):(show('mode'),startRun(G.mode)));
 $('rNextStage').addEventListener('click',()=>startPractice(Math.min(4,G.stage+1)));
-$('rBoard').addEventListener('click',()=>showBoard(G.mode==='endless'?'endless':'daily'));
+$('rBoard').addEventListener('click',()=>showBoard('endless'));
 $('rShare').addEventListener('click',()=>share(G.shareText));
 $('rHome').addEventListener('click',home);
 $('lbD').addEventListener('click',()=>showBoard('daily'));$('lbE').addEventListener('click',()=>showBoard('endless'));

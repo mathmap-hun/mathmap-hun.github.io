@@ -163,7 +163,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
     <div class="logo"><span class="a">쌓기나무</span> <span class="b">3D</span></div>
     <div id="homeSlot"></div>
     <div class="tag">앞에서, 옆에서, 위에서, 밑에서까지!<small>바둑판에 나무를 쌓고 손가락으로 돌려 보세요. 진짜 쌓기나무처럼요.</small></div>
-    <div class="today" id="todayTop">📅 매일 새 문제 · 오늘 1등에 도전!</div>
+    <div class="today" id="todayTop">🏆 무한 도전 · 전체 1등에 도전!</div>
     <button class="btn start" id="startBtn">🎮 문제 풀기 게임 ▶</button>
     <button class="btn wood" id="freeBtn" style="margin-top:10px">🧱 자유롭게 쌓기<small>점수 없이 마음대로 쌓고 돌려 보기 · 연습용</small></button>
     <div class="trust"><span>✔ 가입·설치 없음</span><span>✔ 개인정보 안 물어요</span><span>✔ 점수판엔 닉네임·점수만</span></div>
@@ -187,7 +187,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
     <button class="btn wood" id="mFree">🧱 자유롭게 쌓기<small>바둑판에 쌓고 앞·뒤·옆·위·아래에서 보기</small></button>
     <p class="note" style="text-align:center;margin-top:6px">문제 풀기는 닉네임을 정하고 골라요</p>
     <input id="nick" class="nick" maxlength="8" placeholder="닉네임 (8자까지)" autocomplete="off">
-    <button class="btn" id="mDaily">📅 오늘의 도전<small>오늘은 모두 같은 5문제 · 오늘 1등은 누구?</small></button>
+    <button class="btn" id="mDaily" style="display:none">📅 오늘의 도전<small>오늘은 모두 같은 5문제 · 오늘 1등은 누구?</small></button>
     <button class="btn mint" id="mEndless">♾️ 무한 도전<small>하트 3개로 몇 문제까지 갈 수 있을까?</small></button>
     <button class="btn sub" id="mPractice">연습하기 (단계별)</button>
     <button class="btn sub" id="mBoard">🏆 점수판</button>
@@ -212,7 +212,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
       <p class="note"><b>쌓기</b>를 고르고 바둑판 칸이나 나무를 누르면 나무가 하나 올라가요. 나무 <b>옆면</b>을 누르면 그 옆 칸에 놓여요. <b>빼기</b>를 고르고 누르면 그 줄의 맨 위 나무가 빠져요.</p>
       <p class="note">한 손가락으로 끌면 <b>돌려 보기</b>, 두 손가락으로 벌리면 <b>크게 보기</b>. 아래 단추를 누르면 <b>앞·뒤·왼쪽·오른쪽·위·아래</b>에서 본 모습으로 바로 바뀌어요. 바닥에 <b>'앞'</b>이라고 쓴 쪽이 앞이에요.</p>
       <p class="note">문제는 5단계예요: ① 개수 세기 ② 어느 방향에서 본 모양? ③ 위에서 본 모양의 수대로 쌓기 ④ 위·앞·옆 모양 보고 쌓기 ⑤ 가장 적게·가장 많이 쓰면 몇 개?</p>
-      <p class="note">틀리면 하트가 하나 줄고, 문제마다 시간이 있어요. 빨리 맞힐수록 점수가 커요.<br><b>📅 오늘의 도전</b>: 오늘은 모두 같은 5문제. 다 풀면 남은 하트마다 보너스!<br><b>♾️ 무한 도전</b>: 하트 3개로 계속. 갈수록 모양이 커져요.</p>
+      <p class="note">틀리면 하트가 하나 줄고, 문제마다 시간이 있어요. 빨리 맞힐수록 점수가 커요.<br><b>♾️ 무한 도전</b>: 하트 3개로 계속. 갈수록 모양이 커져요.</p>
       <p class="note">교과서: 초등 5~6학년군 '쌓기나무' (위·앞·옆에서 본 모양, 개수 구하기). 학기와 단원 이름은 교과서마다 달라요.</p>
     </div>
     <button class="btn" id="hOk">알겠어요</button>
@@ -278,7 +278,7 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
   <!-- 점수판 -->
   <section id="lb" class="screen" hidden>
     <h2 class="ttl">🏆 점수판</h2>
-    <div class="tabs"><button class="tab" id="lbD" aria-pressed="true">📅 오늘의 도전</button><button class="tab" id="lbE" aria-pressed="false">♾️ 무한 도전</button></div>
+    <div class="tabs"><button class="tab" id="lbD" aria-pressed="true" style="display:none">📅 오늘의 도전</button><button class="tab" id="lbE" aria-pressed="false">♾️ 무한 도전</button></div>
     <p class="note" id="lbNote" style="text-align:center"></p>
     <div class="boardList" id="lbList"></div>
     <button class="btn sub" id="lbBack">처음 화면</button>
@@ -575,7 +575,7 @@ function banner(t,s){$('bnT').textContent=t;$('bnS').textContent=s||'';const b=$
 const DEMO=[[0,0,0,0],[0,1,2,0],[0,3,1,1],[0,2,0,0]];
 function home(){if(G)cancelAnimationFrame(G.raf);G=null;show('home');
   W.onChange=null;mount({slot:'homeSlot',cls:'hero3d',auto:true});setBoard(4,4,DEMO);V.th=.62;V.ph=1.02;V.ty=.9;markView('');$('sHint').hidden=true;
-  if(ONLINE)fetchBoard(GAME_DAILY()).then(l=>{$('todayTop').innerHTML=l.length?'📅 오늘의 1등 <b>'+esc(l[0].n)+'</b> · '+l[0].s+'점 — 이길 수 있어?':'📅 오늘 첫 번째 도전자가 되어 보세요!'}).catch(()=>{})}
+  if(ONLINE)fetchBoard(GAME_ENDLESS).then(l=>{$('todayTop').innerHTML=l.length?'🏆 전체 1등 <b>'+esc(l[0].n)+'</b> · '+l[0].s+'점 — 이길 수 있어?':'🏆 첫 번째 기록의 주인공이 되어 보세요!'}).catch(()=>{})}
 function modeSelect(){$('nick').value=getNick();show('mode')}
 
 /* 자유 쌓기: 바닥 4~10칸, 한 칸에 10층까지, 높아지면 화면이 저절로 맞춰짐 */
@@ -703,7 +703,7 @@ function finish(won){if(!G)return;cancelAnimationFrame(G.raf);const g=G;
         $('rOnline').textContent=(daily?'📅 오늘 ':'♾️ 전체 ')+(i>=0?(i+1)+'등':'')+' · 점수판에 저장됐어요!'}).catch(()=>{$('rOnline').textContent='점수판 저장에 실패했어요. 인터넷 연결을 확인해 주세요.'})}}
   $('rTitle').classList.toggle('lose',!won);show('over')}
 
-let lbType='daily';
+let lbType='endless';
 async function showBoard(type){lbType=type;show('lb');$('lbD').setAttribute('aria-pressed',type==='daily');$('lbE').setAttribute('aria-pressed',type!=='daily');
   const list=$('lbList'),note=$('lbNote');list.textContent='';
   if(!ONLINE){note.textContent='점수판은 공식 사이트('+SITE+')에서 열려요.';return}
@@ -726,7 +726,7 @@ $('freeBtn').addEventListener('click',freeMode);
 $('mDaily').addEventListener('click',()=>startRun('daily'));
 $('mEndless').addEventListener('click',()=>startRun('endless'));
 $('mPractice').addEventListener('click',()=>{setNick($('nick').value);renderStages();show('practice')});
-$('mBoard').addEventListener('click',()=>{setNick($('nick').value);showBoard('daily')});
+$('mBoard').addEventListener('click',()=>{setNick($('nick').value);showBoard('endless')});
 $('mHow').addEventListener('click',()=>show('how'));
 $('hOk').addEventListener('click',modeSelect);
 $('pBack').addEventListener('click',modeSelect);
@@ -734,7 +734,7 @@ $('btnNext').addEventListener('click',nextProblem);
 $('btnQuit').addEventListener('click',()=>{if(G&&G.mode!=='practice'&&!G.quitArmed){G.quitArmed=true;$('msg').textContent='한 번 더 누르면 처음 화면으로 나가요 (점수는 저장 안 돼요)';$('msg').className='msg bad';setTimeout(()=>{if(G)G.quitArmed=false},3000);return}home()});
 $('rAgain').addEventListener('click',()=>G.mode==='practice'?startPractice(G.stage):startRun(G.mode));
 $('rNextStage').addEventListener('click',()=>startPractice(Math.min(5,G.stage+1)));
-$('rBoard').addEventListener('click',()=>showBoard(G.mode==='endless'?'endless':'daily'));
+$('rBoard').addEventListener('click',()=>showBoard('endless'));
 $('rShare').addEventListener('click',()=>share(G.shareText));
 $('rFree').addEventListener('click',freeMode);
 $('rHome').addEventListener('click',home);

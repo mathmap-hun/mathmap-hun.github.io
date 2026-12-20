@@ -609,7 +609,7 @@ async function showBoard(type){
   const game = type==="daily"? GAME_DAILY() : GAME_ENDLESS;
   const me=cleanNick(getNick());
   const tabs=`<div style="display:flex;gap:6px;margin:8px 0">
-    <button class="btn sub" style="margin:0;${type==="daily"?"border-color:var(--gold);color:var(--gold)":""}" id="tD">📅 오늘의 도전</button>
+    <button class="btn sub" style="display:none" id="tD">📅 오늘의 도전</button>
     <button class="btn sub" style="margin:0;${type!=="daily"?"border-color:var(--gold);color:var(--gold)":""}" id="tE">♾️ 무한 도전</button></div>`;
   const frame=(inner)=>`<h2>🏆 점수판</h2>${tabs}<div class="big" style="padding:8px 12px">${inner}</div><button class="btn sub" id="back">처음 화면</button>`;
   const wire=()=>{ document.getElementById("tD").onclick=()=>showBoard("daily"); document.getElementById("tE").onclick=()=>showBoard("endless"); document.getElementById("back").onclick=home; };
@@ -657,7 +657,7 @@ function home(){
     <div class="badge">📐 중2 일차함수 · 1분 퍼즐</div>
     <div class="logo"><span class="a">기울기</span><br><span class="b">탈출</span>${logoArrow}</div>
     <div class="tag">얽힌 직선을 <b style="color:var(--gold)">기울기</b>로 하나씩 빼내라!<small>기울기를 잘못 읽으면 직선이 꽉 막혀요. 순서까지 생각해야 탈출!</small></div>
-    <div class="today" id="todayTop">${ONLINE?"📅 오늘의 1등을 불러오는 중…":"📅 매일 새 문제 · 오늘 1등에 도전!"}</div>
+    <div class="today" id="todayTop">${ONLINE?"🏆 전체 1등을 불러오는 중…":"🏆 무한 도전 · 전체 1등에 도전!"}</div>
     <button class="btn start" id="startBtn">게임 시작 ▶</button>
     <div class="trust"><span>✔ 가입·설치 없음</span><span>✔ 개인정보 안 물어요</span><span>✔ 점수판엔 닉네임·점수만</span></div>
     <div class="maker">
@@ -672,9 +672,9 @@ function home(){
   attract=true; nextAttract=performance.now()+500;
   document.getElementById("startBtn").onclick=modeSelect;
   if(ONLINE){
-    fetchBoard(GAME_DAILY()).then(list=>{ const el=document.getElementById("todayTop"); if(!el) return;
-      el.innerHTML = list.length? `📅 오늘의 1등 <b>${esc(list[0].n)}</b> · ${list[0].s}점 — 이길 수 있어?` : "📅 오늘 첫 번째 도전자가 되어 보세요!"; })
-      .catch(()=>{ const el=document.getElementById("todayTop"); if(el) el.textContent="📅 매일 새 문제 · 오늘 1등에 도전!"; });
+    fetchBoard(GAME_ENDLESS).then(list=>{ const el=document.getElementById("todayTop"); if(!el) return;
+      el.innerHTML = list.length? `🏆 전체 1등 <b>${esc(list[0].n)}</b> · ${list[0].s}점 — 이길 수 있어?` : "🏆 첫 번째 기록의 주인공이 되어 보세요!"; })
+      .catch(()=>{ const el=document.getElementById("todayTop"); if(el) el.textContent="🏆 무한 도전 · 전체 1등에 도전!"; });
   }
 }
 
@@ -685,7 +685,7 @@ function modeSelect(){
     <p>닉네임을 정하고 모드를 고르세요</p>
     <input id="nick" maxlength="8" placeholder="닉네임 (8자까지)" value="${esc(getNick())}"
       style="width:100%;padding:12px;border-radius:12px;border:1px solid var(--line);background:#0f1a33;color:var(--text);font-size:16px;font-family:inherit;text-align:center;margin-top:4px">
-    <button class="btn" id="daily">📅 오늘의 도전<br><small style="font-weight:700;font-size:12px">오늘은 모두 같은 5판 · 오늘 1등은 누구?</small></button>
+    <button class="btn" id="daily" style="display:none">📅 오늘의 도전<br><small style="font-weight:700;font-size:12px">오늘은 모두 같은 5판 · 오늘 1등은 누구?</small></button>
     <button class="btn" id="endless" style="background:var(--mint);box-shadow:0 4px 0 #2a9e6f">♾️ 무한 도전<br><small style="font-weight:700;font-size:12px">하트 3개로 몇 판까지 갈 수 있을까?</small></button>
     <button class="btn sub" id="practice">연습하기 (단계별 · ${Math.min(save.unlocked,LEVELS.length)}단계까지 열림)</button>
     <button class="btn sub" id="lb">🏆 점수판</button>
@@ -695,7 +695,7 @@ function modeSelect(){
   document.getElementById("daily").onclick=()=>startRun("daily");
   document.getElementById("endless").onclick=()=>startRun("endless");
   document.getElementById("practice").onclick=menu;
-  document.getElementById("lb").onclick=()=>{ const v=document.getElementById("nick").value; setNick(v); showBoard("daily"); };
+  document.getElementById("lb").onclick=()=>{ const v=document.getElementById("nick").value; setNick(v); showBoard("endless"); };
   document.getElementById("how").onclick=howto;
 }
 home();
