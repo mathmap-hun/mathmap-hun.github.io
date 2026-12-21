@@ -286,12 +286,18 @@ input.nick{width:100%;box-sizing:border-box;padding:12px;border-radius:12px;bord
   <!-- 선생님이 보낸 문제 (#q=) -->
   <section id="sq" class="screen" hidden>
     <h2 class="ttl" style="font-size:1.5rem">🧑‍🏫 선생님이 보낸 문제</h2>
+    <div class="note" id="sqProg" hidden style="text-align:center;font-weight:800;color:var(--hi);font-size:1.05rem"></div>
     <div class="qcard"><span class="tag2" id="sqTag"></span><span class="q" id="sqText"></span><span class="hint" id="sqHint"></span></div>
     <div class="vpanel" id="sqViews" hidden></div>
     <div id="sqSlot"></div>
     <div class="msg" id="sqMsg"></div>
     <div id="sqAns" style="display:grid;grid-template-columns:1fr auto;gap:8px"><input class="nick" id="sqIn" inputmode="numeric" maxlength="3" placeholder="몇 개? (숫자)"><button class="btn mint" id="sqGo" style="width:auto;padding:0 20px">확인</button></div>
     <button class="btn mint" id="sqCheck" hidden>✔ 다 쌓았어요</button>
+    <button class="btn mint" id="sqNext" hidden>다음 문제 ▶</button>
+    <div id="sqDone" hidden><div style="display:grid;gap:8px;text-align:center">
+      <div id="sqCode" style="font-size:2.3rem;font-weight:900;letter-spacing:.12em;background:#fff;color:#14213d;border-radius:14px;padding:14px 8px"></div>
+      <button class="btn mint" id="sqCopy">📋 확인 코드 복사</button>
+    </div></div>
     <button class="btn sub" id="sqHome">🎮 쌓기나무 게임 하러 가기</button>
   </section>
 </div>
@@ -736,7 +742,8 @@ function encodeQ(h,type){const N=h.length;let s='a'+type+N.toString(36);for(let 
 function decodeQ(s){if(!/^a[slv][0-9a-z]+$/.test(s))return null;const type=s[1],N=parseInt(s[2],36);if(!(N>=2&&N<=12)||s.length!==3+N*N)return null;
   const h=zeros(N);let p=3;for(let i=0;i<N;i++)for(let j=0;j<N;j++)h[i][j]=Math.min(10,parseInt(s[p++],36));return total(h)?{type,h}:null}
 let SQ=null;
-function openShared(){const m=/#q=([0-9a-z]+)/.exec(location.hash||'');if(!m)return false;const d=decodeQ(m[1]);if(!d)return false;
+function openShared(){if(openHW())return true;const m=/#q=([0-9a-z]+)/.exec(location.hash||'');if(!m)return false;const d=decodeQ(m[1]);if(!d)return false;HW=null;return sqStart(d)}
+function sqStart(d){$('sqSlot').hidden=false;$('sqDone').hidden=true;$('sqNext').hidden=true;$('sqProg').hidden=!HW;if(HW)$('sqProg').textContent='📝 숙제 '+(HW.k+1)+' / '+HW.L.length+' 문제 · 첫 답으로 점수를 매겨요';
   if(G){cancelAnimationFrame(G.raf);G=null}show('sq');const h=d.h,N=h.length,build=d.type==='v';SQ={h,type:d.type};
   $('sqMsg').textContent='';$('sqMsg').className='msg';$('sqIn').value='';
   mount({slot:'sqSlot',edit:build,views:true,count:build});W.onChange=null;
@@ -757,6 +764,38 @@ $('sqCheck').addEventListener('click',()=>{if(!SQ)return;const m=$('sqMsg');if(!
   else{sBad();m.textContent=df.map(d=>DNAME[d]).join('·')+'에서 본 모양이 달라요.';m.className='msg bad'}});
 $('sqHome').addEventListener('click',()=>{try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}SQ=null;home()});
 window.addEventListener('hashchange',()=>{openShared()});
+
+/* ================= 숙제 (#h=…) =================
+   주소 끝 #h= + 문제들을 '.'로 이음. 문제 하나 = 종류(s 개수, v 보고 쌓기) + 바닥 크기 + 칸 높이 (encodeQ에서 맨 앞 a를 뺀 것)
+   다 풀면 확인 코드: 숙제 번호 2자 - (맞힌 문제 비트*16 + 문제 수) 36진수 + 검사 2자 */
+let HW=null;const HW_SALT='mathmap-hun-blocks-hw1';
+function hwHash(s){let h=5381;for(let k=0;k<s.length;k++)h=(Math.imul(h,33)^s.charCodeAt(k))>>>0;return h}
+const b36=(n,w)=>n.toString(36).toUpperCase().padStart(w||1,'0');
+function hwId(p){return b36(hwHash(p)%1296,2)}
+function hwCode(id,mask,t){const n=mask*16+t;return id+'-'+b36(n)+b36(hwHash(id+'|'+n+'|'+HW_SALT)%1296,2)}
+function hwRead(code){const c=String(code||'').toUpperCase().replace(/[^0-9A-Z]/g,'');if(c.length<5)return null;
+  const id=c.slice(0,2),body=c.slice(2,-2),n=parseInt(body,36);if(!(n>=0))return null;const t=n%16,mask=Math.floor(n/16);
+  if(!t||t>12||mask>=(1<<t)||hwCode(id,mask,t)!==id+'-'+body+c.slice(-2))return null;
+  const ok=[];for(let k=0;k<t;k++)ok.push(!!((mask>>k)&1));return{id,t,ok,score:ok.filter(Boolean).length}}
+function encodeHW(list){return list.map(x=>encodeQ(x.h,x.type).slice(1)).join('.')}
+function decodeHW(p){const parts=p.split('.');if(!parts.length||parts.length>12)return null;const L=[];
+  for(const q of parts){const d=decodeQ('a'+q);if(!d||d.type==='l')return null;L.push(d)}return L}
+function openHW(){const m=/#h=([0-9a-z.]+)/.exec(location.hash||'');if(!m)return false;const L=decodeHW(m[1]);if(!L)return false;
+  HW={id:hwId(m[1]),L,k:0,ok:[],tried:false};sqStart(L[0]);return true}
+function hwMark(ok){if(!HW||HW.tried)return;HW.ok[HW.k]=ok;HW.tried=true;$('sqNext').hidden=false;
+  $('sqNext').textContent=HW.k+1<HW.L.length?'다음 문제 ▶':'숙제 끝내기 ✔'}
+function hwFinish(){const t=HW.L.length;let mask=0;for(let k=0;k<t;k++)if(HW.ok[k])mask|=1<<k;const sc=HW.ok.filter(Boolean).length,code=hwCode(HW.id,mask,t);
+  ['sqViews','sqAns','sqCheck','sqNext','sqProg','sqSlot'].forEach(i=>$(i).hidden=true);
+  $('sqTag').textContent='📝 숙제 끝';$('sqText').textContent=t+'문제 중 '+sc+'문제를 한 번에 맞혔어요'+(sc===t?' 🎉':'');
+  $('sqHint').innerHTML='아래 <b>확인 코드</b>를 <b>이름과 함께</b> 선생님께 보내 주세요.';
+  $('sqMsg').textContent='';$('sqMsg').className='msg';$('sqCode').textContent=code;$('sqDone').hidden=false;HW.code=code;if(sc===t)sWin()}
+$('sqGo').addEventListener('click',()=>{if(!HW||HW.tried||!SQ)return;const v=parseInt($('sqIn').value,10);if(v>0)hwMark(v===total(SQ.h))});
+$('sqCheck').addEventListener('click',()=>{if(!HW||HW.tried||!SQ||!total(W.h))return;hwMark(!diffViews(W.h,SQ.h).length)});
+$('sqNext').addEventListener('click',()=>{if(!HW)return;HW.k++;HW.tried=false;if(HW.k<HW.L.length)sqStart(HW.L[HW.k]);else hwFinish()});
+$('sqCopy').addEventListener('click',async()=>{if(!HW||!HW.code)return;const b=$('sqCopy');
+  try{await navigator.clipboard.writeText(HW.code);b.textContent='✔ 복사했어요. 카톡에 붙여 넣으세요'}catch(e){b.textContent='길게 눌러 코드를 복사하세요'}});
+$('sqHome').addEventListener('click',()=>{HW=null});
+
 
 /* 버튼 */
 $('startBtn').addEventListener('click',modeSelect);
