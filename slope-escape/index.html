@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Slope Escape: Math Puzzle</title>
+<meta property="og:type" content="website"><meta property="og:title" content="Slope Escape: Math Puzzle"><meta property="og:description" content="Read the slope, tap it, and set the line free."><meta property="og:url" content="https://mathmap-hun.github.io/slope-escape/"><meta property="og:image" content="https://mathmap-hun.github.io/slope-escape/og.png"><meta name="twitter:card" content="summary_large_image">
+<meta name="description" content="Read the slope, free the lines. A quick puzzle game about slope and y = mx + b.">
+<style>
+:root{--bg:#0f1830;--panel:#18243f;--line:#2a3a60;--text:#e8eef7;--dim:#a3b1cf;--gold:#ffd84d;--mint:#4fe3a5;--red:#ff7183;
+ --st:max(env(safe-area-inset-top),var(--safe-area-inset-top,0px));--sb:max(env(safe-area-inset-bottom),var(--safe-area-inset-bottom,0px))}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:system-ui,-apple-system,Roboto,"Segoe UI",sans-serif;overflow-x:hidden;-webkit-user-select:none;user-select:none}
+button{font-family:inherit;cursor:pointer;border:0;touch-action:manipulation}
+#app{max-width:480px;margin:0 auto;padding:calc(10px + var(--st)) 12px calc(12px + var(--sb));min-height:100%;display:flex;flex-direction:column}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.title{font-weight:900;font-size:19px;letter-spacing:-.3px;white-space:nowrap}.title b{color:var(--gold)}
+.stage{font-size:13px;color:var(--dim);text-align:right}
+.hud{display:flex;align-items:center;justify-content:space-between;background:var(--panel);border-radius:12px;padding:6px 12px;font-size:14px;margin-bottom:6px}
+.hearts{font-size:17px;letter-spacing:2px}
+.msg{min-height:38px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;line-height:1.3;font-weight:700;margin:0 0 4px}
+canvas{display:block;margin:0 auto;border-radius:14px;max-width:100%}
+.pad{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}
+.pad.eq{grid-template-columns:repeat(2,1fr)}
+.pad button{background:#26385f;color:var(--text);font-weight:800;font-size:18px;min-height:46px;padding:6px 4px;border-radius:12px;box-shadow:0 3px 0 #0a1124}
+.pad.eq button{font-size:16px}
+.pad.eq.many{grid-template-columns:repeat(3,1fr);gap:7px}.pad.eq.many button{font-size:clamp(13px,3.9vw,16px);padding:6px 2px;white-space:nowrap}
+.pad button:active{transform:translateY(2px);box-shadow:0 1px 0 #0a1124}
+.pad button:disabled{opacity:.25}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tools button{flex:1;background:transparent;border:1px solid var(--line);color:var(--dim);border-radius:10px;min-height:42px;font-size:13px;font-weight:700}
+.overlay{position:fixed;inset:0;background:rgba(6,10,22,.85);display:flex;justify-content:center;z-index:10;padding:calc(16px + var(--st)) 16px calc(16px + var(--sb));overflow-y:auto}
+.card{background:var(--panel);border-radius:18px;padding:20px 18px;max-width:420px;width:100%;text-align:center;margin:auto 0}
+.card h2{margin:0 0 6px;font-size:24px}.card h2 b{color:var(--gold)}
+.card p{color:var(--dim);font-size:14px;line-height:1.5;margin:8px 0}
+.big{font-size:15px;text-align:left;background:#0f1a33;border-radius:12px;padding:12px 14px;line-height:1.6}.big b{color:var(--gold)}
+.stars{font-size:34px;letter-spacing:6px;margin:8px 0}
+.btn{display:block;width:100%;background:var(--gold);color:#2a2000;font-weight:900;font-size:17px;padding:13px;border-radius:14px;margin-top:12px;box-shadow:0 4px 0 #b8941a}
+.btn small{display:block;font-weight:700;font-size:12px;margin-top:2px}
+.btn.mint{background:var(--mint);box-shadow:0 4px 0 #2a9e6f;color:#06281a}
+.btn.sub{background:transparent;color:var(--text);border:1px solid #3d5080;box-shadow:none;font-size:14px;padding:11px}
+.row{display:flex;gap:8px}.row .btn{flex:1}
+.world{text-align:left;margin-top:14px;font-weight:800;font-size:14px}.world span{color:var(--dim);font-weight:600;font-size:12px;margin-left:6px}
+.levels{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin-top:6px}
+.levels button{background:#26385f;color:var(--text);border-radius:12px;min-height:50px;font-weight:800;font-size:16px;padding:4px 0}
+.levels small{display:block;font-size:9px;letter-spacing:-1px;min-height:12px}
+.levels .lock{opacity:.35}
+.overlay.hero{background:linear-gradient(180deg,rgba(6,10,22,.35),rgba(6,10,22,.82) 40%,rgba(6,10,22,.97))}
+.overlay.hero .card{background:transparent;margin:auto 0 0}
+.logo{margin:0 0 6px;line-height:.95;font-weight:900;letter-spacing:-2px;font-size:clamp(50px,16vw,72px)}
+.logo span{display:inline-block;color:var(--gold);transform:rotate(-6deg)}
+.tag{font-size:16px;font-weight:700;line-height:1.4}
+.tag small{display:block;color:var(--dim);font-weight:600;font-size:13px;margin-top:4px}
+.grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:9px;margin-top:8px}
+.skin{background:#0f1a33;border:2px solid transparent;border-radius:14px;padding:6px;color:var(--text);font-weight:800;font-size:13px}
+.skin canvas{width:100%;border-radius:10px}.skin.on{border-color:var(--gold)}.skin.lock canvas{opacity:.45}
+.skin small{display:block;color:var(--gold);font-size:12px;margin-top:1px;min-height:15px}
+.rowl{display:flex;justify-content:space-between;padding:6px 2px;border-bottom:1px solid #26385f}.rowl.me{color:var(--gold);font-weight:800}
+.hidden{display:none!important}
+@media (min-width:700px) and (min-height:900px){#app{max-width:640px}.card{max-width:520px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top"><div class="title">Slope <b>Escape</b></div><div class="stage" id="stageLbl"></div></div>
+  <div class="hud"><span class="hearts" id="hearts"></span><span id="left"></span><span id="timer">0.0s</span></div>
+  <div class="msg" id="msg"></div>
+  <canvas id="cv"></canvas>
+  <div class="pad" id="pad"></div>
+  <div class="tools"><button id="hintBtn">💡 Rise &amp; run</button><button id="menuBtn">☰ Menu</button><button id="soundBtn"></button></div>
+</div>
+<div class="overlay" id="ov"><div class="card" id="ovCard"></div></div>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const N=5, SAVE_KEY="slopeEscapeEN_v1", PER=5;
+const S={"1":[1,1],"-1":[-1,1],"2":[2,1],"-2":[-2,1],"0":[0,1],"1/2":[1,2],"-1/2":[-1,2],"3":[3,1],"-3":[-3,1],"1/3":[1,3],"-1/3":[-1,3],"2/3":[2,3],"-2/3":[-2,3],"3/2":[3,2],"-3/2":[-3,2]};
+const WORLDS=[
+ {name:"Rise & Run",mode:"slope",slopes:["1","-1","2","-2"],count:4,depth:2,
+  intro:"<b>slope = rise ÷ run</b><br>Go right 1, up 2 → slope is <b>2</b><br>Go right 1, down 1 → slope is <b>−1</b><br><br>Tap a slope. Every arrow with that slope flies out, if <b>nothing is in its way</b>."},
+ {name:"Flat Lines",mode:"slope",slopes:["1","-1","2","-2","0"],count:6,depth:2,
+  intro:"New: <b>slope 0</b><br>A flat line goes across but never up or down. Its rise is 0."},
+ {name:"Half Steps",mode:"slope",slopes:["1","-1","2","-2","0","1/2","-1/2"],count:7,depth:3,
+  intro:"New: <b>slope ½</b><br>Go right <b>2</b>, up <b>1</b> → 1 ÷ 2 = ½<br>Don't mix it up with slope 2!"},
+ {name:"Steep & Gentle",mode:"slope",slopes:["1","-1","2","-2","0","1/2","-1/2","3","-3","1/3","-1/3"],count:9,depth:3,
+  intro:"Now slopes of 3 and ⅓ join in.<br>Lines with the <b>same slope are parallel</b> (or on the same line), so they can fly out together!"},
+ {name:"Tricky Fractions",mode:"slope",slopes:Object.keys(S),count:10,depth:4,
+  intro:"Slopes like ⅔ and 3/2 are here.<br>Count the squares: rise first, then run."},
+ {name:"y = mx + b",mode:"eq",slopes:["1","-1","2","-2","0"],count:5,depth:2,maxB:4,
+  intro:"Now the buttons are <b>equations</b>.<br>In <b>y = mx + b</b>, m is the slope and <b>b is the y-intercept</b>: the y-value where the line crosses the y-axis.<br>Some arrows don't reach the y-axis. Picture the line going on."},
+ {name:"Same Slope, New b",mode:"eq",slopes:["1","-1","2","-2","0","1/2","-1/2"],count:6,depth:3,maxB:4,
+  intro:"Some equations have the same slope.<br>Use the <b>y-intercept</b> to tell them apart."},
+ {name:"Off the Grid",mode:"eq",slopes:["1","-1","2","-2","0","1/2","-1/2","3","-3"],count:8,depth:3,maxB:9,
+  intro:"Now the y-intercept can be <b>off the grid</b>.<br>Plug in a point on the line. For example, slope 3 through (2, 1):<br>1 = 3 × 2 + b → <b>b = −5</b>"}
+];
+const LAST=WORLDS.length*PER;
+function specOf(i){ // 단계 번호 → 판 조건
+  if(i>=LAST){ const e=i-LAST, L=WORLDS[4+(e%4)]; return {...L,w:4+(e%4),k:PER,count:L.count+Math.min(2,1+(e>>2)),depth:L.depth}; }
+  const w=Math.floor(i/PER), k=i%PER, L=WORLDS[w];
+  return {...L,w,k,count:L.count+(k>>1),depth:L.depth+(k>=3?1:0)};
+}
+const DAILY=[7,12,17,27,32];
+
+// ── 꾸미기: 모두 별로 연다 (모양만 바뀌고 난이도는 그대로) ──
+const SKINS=[{id:"arrow",name:"Classic",need:0},{id:"rocket",name:"Rocket",need:6},{id:"pencil",name:"Pencil",need:15},{id:"train",name:"Train",need:30},{id:"dragon",name:"Dragon",need:50},{id:"comet",name:"Rainbow Comet",need:75}];
+const NEON=["#ffd84d","#4fe3a5","#ff9f45","#6cc7ff","#ff9bb0","#c79bff","#ff7a7a","#9be86a"];
+const THEMES=[
+ {id:"night",name:"Night",need:0,bg:"#0b1326",grid:"rgba(120,140,190,.2)",dot:"rgba(150,170,215,.35)",axis:"rgba(232,238,247,.8)",ink:"#dfe7f7",tri:"#fff",colors:NEON},
+ {id:"chalk",name:"Chalkboard",need:10,bg:"#1f4a3c",grid:"rgba(255,255,255,.12)",dot:"rgba(255,255,255,.3)",axis:"rgba(255,255,255,.8)",ink:"#f2fff8",tri:"#fff",colors:["#fff3a8","#a8f0d0","#ffc48a","#a9ddff","#ffc2d1","#dcc6ff","#ffa8a0","#d0f5a0"]},
+ {id:"paper",name:"Graph Paper",need:22,bg:"#fbfaf3",grid:"rgba(70,130,190,.28)",dot:"rgba(60,110,170,.4)",axis:"#26324a",ink:"#26324a",tri:"#111827",colors:["#b45309","#047857","#c2410c","#1d4ed8","#be185d","#6d28d9","#b91c1c","#3f6212"]},
+ {id:"space",name:"Deep Space",need:60,bg:"#130a2a",grid:"rgba(190,140,255,.16)",dot:"rgba(255,255,255,.55)",axis:"rgba(225,205,255,.8)",ink:"#ecdfff",tri:"#fff",colors:NEON,stars:true}];
+
+let save={best:{},stars:{},unlocked:1,sound:true,skin:"arrow",theme:"night",name:"",daily:{last:"",streak:0,best:0},endless:0};
+try{Object.assign(save,JSON.parse(localStorage.getItem(SAVE_KEY)||"{}"))}catch(e){}
+function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}}
+const totalStars=()=>Object.values(save.stars).reduce((a,b)=>a+b,0);
+const theme=()=>THEMES.find(t=>t.id===save.theme)||THEMES[0];
+
+let actx=null;
+function beep(freq,dur,type="sine",vol=.15,slide=0){ if(!save.sound)return; try{
+  actx=actx||new (window.AudioContext||window.webkitAudioContext)(); const o=actx.createOscillator(),g=actx.createGain(),t=actx.currentTime;
+  o.type=type;o.frequency.setValueAtTime(freq,t); if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(40,freq+slide),t+dur);
+  g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g).connect(actx.destination);o.start(t);o.stop(t+dur);}catch(e){} }
+const bgm=new Audio("bgm.mp3");bgm.loop=true;bgm.volume=.3;
+let touched=false;
+const bgmOn=()=>{if(save.sound&&touched&&!document.hidden)bgm.play().catch(()=>{})}, bgmOff=()=>bgm.pause();
+const sfx={out:k=>beep(520+Math.min(k,10)*90,.18,"triangle",.16,500),bump:()=>beep(140,.18,"square",.1,-60),wrong:()=>beep(220,.25,"sawtooth",.08,-120),win:()=>[523,659,784,1047].forEach((f,i)=>setTimeout(()=>beep(f,.22,"triangle",.17),i*110))};
+
+// ───────── 수학 도구 ─────────
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+function slopeText(key){
+  if(key.includes("/")){ const [p,q]=key.split("/"); return (p.startsWith("-")?"−":"")+frac(Math.abs(+p),+q); }
+  return key.startsWith("-")? "−"+key.slice(1) : key;
+}
+function frac(p,q){ const m={"1/2":"½","1/3":"⅓","2/3":"⅔"}; return m[p+"/"+q] || (p+"/"+q); }
+function slopeVal(key){ const [dy,dx]=S[key]; return dy/dx; }
+// y절편 b = y0 - a*x0 (분수일 수 있음) → [분자, 분모]
+function interceptOf(pc){
+  const [dy,dx]=S[pc.key]; // b = y0 - dy/dx*x0 = (y0*dx - dy*x0)/dx
+  let num = pc.y0*dx - dy*pc.x0, den = dx;
+  const g=gcd(num,den)||1; num/=g; den/=g; if(den<0){num=-num;den=-den;}
+  return [num,den];
+}
+function eqText(pc){
+  const [dy,dx]=S[pc.key]; const [bn,bd]=interceptOf(pc);
+  let a;
+  if(dy===0) a="";
+  else if(dx===1) a = (dy===1?"":dy===-1?"−":(dy<0?"−"+(-dy):String(dy)))+"x";
+  else a = (dy<0?"−":"")+frac(Math.abs(dy),dx)+"x";
+  let b="";
+  if(bn!==0){
+    const bs = bd===1? String(Math.abs(bn)) : frac(Math.abs(bn),bd);
+    b = a? (bn<0?" − ":" + ")+bs : (bn<0?"−":"")+bs;
+  }
+  if(!a && !b) b="0";
+  return "y = "+a+b;
+}
+
+// 선분 교차 (닿기만 해도 교차로 봄)
+function orient(ax,ay,bx,by,cx,cy){ const v=(bx-ax)*(cy-ay)-(by-ay)*(cx-ax); return Math.abs(v)<1e-9?0:(v>0?1:-1); }
+function onSeg(ax,ay,bx,by,cx,cy){ return Math.min(ax,bx)-1e-9<=cx&&cx<=Math.max(ax,bx)+1e-9&&Math.min(ay,by)-1e-9<=cy&&cy<=Math.max(ay,by)+1e-9; }
+function segHit(a,b,c,d){
+  const o1=orient(a[0],a[1],b[0],b[1],c[0],c[1]), o2=orient(a[0],a[1],b[0],b[1],d[0],d[1]);
+  const o3=orient(c[0],c[1],d[0],d[1],a[0],a[1]), o4=orient(c[0],c[1],d[0],d[1],b[0],b[1]);
+  if(o1!==o2&&o3!==o4) return true;
+  if(o1===0&&onSeg(a[0],a[1],b[0],b[1],c[0],c[1])) return true;
+  if(o2===0&&onSeg(a[0],a[1],b[0],b[1],d[0],d[1])) return true;
+  if(o3===0&&onSeg(c[0],c[1],d[0],d[1],a[0],a[1])) return true;
+  if(o4===0&&onSeg(c[0],c[1],d[0],d[1],b[0],b[1])) return true;
+  return false;
+}
+function tailOf(p){return [p.x0,p.y0];}
+function headOf(p){return [p.x0+p.sx*p.len*p.dx, p.y0+p.sx*p.len*p.dy];}
+// 앞으로 나갈 길(머리 → 판 밖 멀리)이 다른 직선과 부딪히는가
+function blockerOf(p, list){
+  const h=headOf(p), far=[h[0]+p.sx*p.dx*60, h[1]+p.sx*p.dy*60];
+  // 자기 자신 몸통 뒤쪽은 제외, 머리 바로 앞에서 시작
+  const st=[h[0]+p.sx*p.dx*0.001, h[1]+p.sx*p.dy*0.001];
+  for(const q of list){ if(q===p||q.gone||q.move>0) continue; if(segHit(st,far,tailOf(q),headOf(q))) return q; }
+  return null;
+}
+
+// ───────── 판 만들기 ─────────
+// 오늘의 도전은 날짜로 고정된 난수를 써서 모두 같은 판을 받는다
+let R=Math.random;
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function rnd(n){return Math.floor(R()*n);}
+function makeBoard(L){
+  const count = L.count, depthWant = L.depth;
+  let best=null;
+  for(let attempt=0; attempt<60; attempt++){
+    const list=[]; let tries=0;
+    while(list.length<count && tries<3000){
+      tries++;
+      const key=L.slopes[rnd(L.slopes.length)];
+      const [dy,dx]=S[key];
+      const step=Math.max(Math.abs(dx),Math.abs(dy));
+      const maxLen=Math.max(1,Math.floor(4/step)), minLen = step>=3?1:(step===2?1:2);
+      const len = minLen + rnd(Math.max(1,maxLen-minLen+1));
+      const sx = R()<.5?1:-1;
+      const x0=rnd(2*N+1)-N, y0=rnd(2*N+1)-N;
+      const p={key,dx,dy,len,sx,x0,y0};
+      const h=headOf(p);
+      if(Math.abs(h[0])>N||Math.abs(h[1])>N) continue;
+      if(list.some(q=>segHit(tailOf(p),headOf(p),tailOf(q),headOf(q)))) continue;
+      if(L.mode==="eq"){
+        const [bn,bd]=interceptOf(p);
+        if(bd!==1 || Math.abs(bn)>(L.maxB||9)) continue;      // 식은 정수 y절편만 (단계별 범위)
+        if(list.some(q=>q.key===p.key && interceptOf(q)[0]===bn)) continue; // 같은 직선 금지
+      }
+      list.push(p);
+    }
+    // 풀 수 있는지(앞이 빈 것부터 계속 빼면 다 빠지는지) + 깊이
+    const sim=list.map(p=>({...p,gone:false})); let depth=0, ok=true;
+    while(sim.some(p=>!p.gone)){
+      const free=sim.filter(p=>!p.gone && !blockerOf(p,sim));
+      if(!free.length){ok=false;break;}
+      free.forEach(p=>p.gone=true); depth++;
+    }
+    if(!ok) continue;
+    const score = (list.length>=count?100:0) + depth*10;
+    if(!best || score>best.score) best={list,score,depth};
+    if(list.length>=count && depth>=depthWant) break;
+  }
+  return best.list.map((p,i)=>({...p,id:i,gone:false,move:0,shake:0}));
+}
+
+
+
+// ── 상태 ──
+let lv=0,spec=specOf(0),pieces=[],hearts=3,t0=0,running=false,hintUntil=0,msgTimer=0,elapsed=0,combo=0,run=null,attract=false,nextAttract=0,hiddenAt=0,token=0;
+const cv=$("cv"),ctx=cv.getContext("2d"); let W=360,sc=30;
+function resize(){ const app=$("app"),maxW=Math.min(616,app.clientWidth-24), used=document.querySelector(".tools").getBoundingClientRect().bottom-app.getBoundingClientRect().top-cv.offsetHeight+parseFloat(getComputedStyle(app).paddingBottom); W=Math.max(220,Math.min(maxW,innerHeight-used)); // 버튼까지 한 화면에
+  const d=devicePixelRatio||1; cv.width=W*d;cv.height=W*d;cv.style.width=cv.style.height=W+"px";sc=W/(2*N+2);ctx.setTransform(d,0,0,d,0,0); }
+const px=x=>(x+N+1)*sc, py=y=>(N+1-y)*sc;
+function setMsg(t,c){const m=$("msg");m.textContent=t;m.style.color=c||"var(--text)";clearTimeout(msgTimer);if(t)msgTimer=setTimeout(()=>m.textContent="",2600)}
+function updHud(){ const h=Math.max(0,hearts); $("hearts").textContent="❤️".repeat(h)+"🖤".repeat(3-h);
+  $("left").textContent=run?"Score "+run.score:"Lines left "+pieces.filter(p=>!p.gone).length;
+  $("stageLbl").textContent=run?(run.type==="daily"?"Daily "+Math.min(run.idx+1,DAILY.length)+"/"+DAILY.length:"Endless · board "+(run.idx+1)):"Level "+(lv+1)+" · "+spec.name; }
+
+// ── 버튼: 한 판 동안 자리가 바뀌지 않는다 ──
+function buildPad(){ const pad=$("pad");pad.innerHTML="";pad.className="pad"+(spec.mode==="eq"?" eq"+(pieces.length>6?" many":""):"");
+  const add=(text,match,label)=>{const b=document.createElement("button");b.textContent=text;b._match=match;b.onclick=()=>fire(match,label);pad.appendChild(b)};
+  if(spec.mode==="slope"){ const keys=[...new Set(pieces.map(p=>p.key))],dec=spec.slopes.filter(k=>!keys.includes(k));
+    if(dec.length)keys.push(dec[Math.floor(Math.random()*dec.length)]);
+    keys.sort((a,b)=>slopeVal(a)-slopeVal(b)).forEach(k=>add(slopeText(k),p=>p.key===k,"slope "+slopeText(k)));
+    pad.querySelectorAll("button").forEach(b=>b._decoy=!pieces.some(b._match));
+  }else shuffle(pieces.slice()).forEach(p=>add(eqText(p),q=>q===p,eqText(p))); resize(); }
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function updPad(){ $("pad").querySelectorAll("button").forEach(b=>{if(!b._decoy)b.disabled=!pieces.some(p=>!p.gone&&p.move===0&&b._match(p))}) }
+
+function fire(match,label){ if(!running)return;
+  const cand=pieces.filter(p=>!p.gone&&p.move===0&&match(p));
+  if(!cand.length)return lose("No line has "+label+". Count the squares again!");
+  const free=cand.filter(p=>!blockerOf(p,pieces)),blocked=cand.filter(p=>!free.includes(p)); blocked.forEach(p=>p.shake=1);
+  if(!free.length){sfx.bump();return lose("Blocked! Clear the line in its way first.")}
+  free.forEach((p,i)=>{p.move=.0001;const c=combo+i;setTimeout(()=>sfx.out(c),i*60)}); combo++; updPad();
+  if(blocked.length)setMsg(free.length+" out, but "+blocked.length+" still blocked","var(--gold)");
+  else if(free.length>1)setMsg("Same slope! "+free.length+" lines escaped together 🎉","var(--mint)");
+  else setMsg("Escaped! "+label,"var(--mint)"); }
+function lose(t){ sfx.wrong();hearts--;combo=0;hintUntil=performance.now()+2500;setMsg(t,"var(--red)");updHud();
+  if(hearts<=0){running=false;later(run?()=>endRun(false):gameOver,800)} }
+function later(f,ms){const k=token;setTimeout(()=>{if(k===token)f()},ms)} // 화면을 떠나면 취소
+
+// ── 그리기 ──
+function drawGrid(c,T,s,n){ const X=x=>(x+n+1)*s,Y=y=>(n+1-y)*s,w=(2*n+2)*s; c.fillStyle=T.bg;c.fillRect(0,0,w,w);
+  if(T.stars){c.fillStyle="rgba(255,255,255,.5)";for(let i=0;i<45;i++)c.fillRect((i*97.3)%w,(i*61.7+i*i*3.1)%w,i%5?1:2,i%5?1:2)}
+  for(let i=-n;i<=n;i++){c.strokeStyle=i?T.grid:T.axis;c.lineWidth=i?1:1.6;c.beginPath();c.moveTo(X(i),Y(n+.6));c.lineTo(X(i),Y(-n-.6));c.moveTo(X(-n-.6),Y(i));c.lineTo(X(n+.6),Y(i));c.stroke()}
+  c.fillStyle=T.dot;for(let x=-n;x<=n;x++)for(let y=-n;y<=n;y++){c.beginPath();c.arc(X(x),Y(y),1.3,0,7);c.fill()} }
+function drawLabels(T){ ctx.fillStyle=T.ink;ctx.font=`600 ${Math.max(10,sc*.34)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="top";
+  for(const i of[-5,5])ctx.fillText(String(i).replace("-","−"),px(i),py(0)+4); ctx.textAlign="right";ctx.textBaseline="middle";for(const i of[-5,5])ctx.fillText(String(i).replace("-","−"),px(0)-4,py(i));
+  ctx.textAlign="center";ctx.fillText("x",px(N+.75),py(0)-sc*.3);ctx.fillText("y",px(0)+sc*.35,py(N+.65));ctx.textAlign="right";ctx.textBaseline="top";ctx.fillText("0",px(0)-3,py(0)+3); }
+// 꼬리(0,0)에서 머리(L,0)까지. 가운데 선은 늘 그려서 기울기가 정확히 보이게 한다
+function drawLine(c,skin,x1,y1,x2,y2,col,s,now,moving){
+  const L=Math.hypot(x2-x1,y2-y1),a=Math.atan2(y2-y1,x2-x1),w=Math.max(3.5,s*.19); c.save();c.translate(x1,y1);c.rotate(a);if(x2<x1-.01)c.scale(1,-1);
+  c.lineCap="round";c.lineJoin="round";c.strokeStyle=c.fillStyle=col;
+  const line=(p,q,lw)=>{c.lineWidth=lw;c.beginPath();c.moveTo(p,0);c.lineTo(q,0);c.stroke()}, poly=(...p)=>{c.beginPath();for(let i=0;i<p.length;i+=2)c[i?"lineTo":"moveTo"](p[i]*s,p[i+1]*s);c.closePath();c.fill()}, dot=(x,y,r)=>{c.beginPath();c.arc(x,y,r,0,7);c.fill()};
+  const at=(x,f)=>{c.save();c.translate(x,0);f();c.restore()}, flick=.75+.25*Math.sin(now/60);
+  if(skin==="rocket"){ line(0,L,w*.75);dot(0,0,s*.12);
+    at(L,()=>{c.fillStyle="#ff9f45";poly(-.62,-.12,-.62-.4*flick*(moving?2:1),0,-.62,.12);c.fillStyle=col;poly(-.6,-.12,-.8,-.27,-.35,-.17);poly(-.6,.12,-.8,.27,-.35,.17);
+      c.fillStyle="#f4f7ff";c.strokeStyle=col;c.lineWidth=s*.06;c.beginPath();c.moveTo(-.65*s,-.16*s);c.quadraticCurveTo(-.05*s,-.24*s,.22*s,0);c.quadraticCurveTo(-.05*s,.24*s,-.65*s,.16*s);c.closePath();c.fill();c.stroke();c.fillStyle="#2f6fed";dot(-.22*s,0,s*.075)});
+  }else if(skin==="pencil"){ c.lineCap="butt";line(0,L-.35*s,s*.3);c.strokeStyle="rgba(255,255,255,.4)";line(.15*s,L-.35*s,s*.07);
+    c.fillStyle="#ff9bb0";c.fillRect(-.12*s,-.15*s,.2*s,.3*s);c.fillStyle="#c9d2e3";c.fillRect(.08*s,-.15*s,.1*s,.3*s);
+    at(L,()=>{c.fillStyle="#f3d3a2";poly(-.36,-.15,.18,0,-.36,.15);c.fillStyle="#303644";poly(-.02,-.055,.18,0,-.02,.055)});
+  }else if(skin==="train"){ line(0,L,w*.6);const n=Math.max(1,Math.round((L-.4*s)/(.62*s))),st=(L-.3*s)/n;
+    for(let i=0;i<n;i++){const x=i*st;c.fillStyle=col;c.fillRect(x+.03*s,-.17*s,st-.12*s,.3*s);c.fillStyle="rgba(255,255,255,.75)";c.fillRect(x+st*.25,-.11*s,st*.35,.1*s);c.fillStyle="#27304a";dot(x+st*.25,.16*s,s*.065);dot(x+st*.68,.16*s,s*.065)}
+    at(L,()=>{c.fillStyle="#27304a";c.fillRect(-.2*s,-.33*s,.1*s,.18*s);c.fillStyle=col;poly(-.36,-.19,-.02,-.19,.24,.13,-.36,.13);c.fillStyle="#fff6c8";dot(.02*s,-.02*s,s*.06);c.fillStyle="#27304a";dot(-.18*s,.16*s,s*.075)});
+  }else if(skin==="dragon"){ line(0,L-.2*s,s*.2);for(let x=.25*s;x<L-.4*s;x+=.3*s)at(x,()=>poly(-.1,-.09,.02,-.25,.1,-.09));
+    poly(.05,0,-.16,-.17,-.24,0,-.16,.17);
+    at(L,()=>{poly(-.5,-.17,-.1,-.2,.2,-.06,.24,.05,.05,.15,-.45,.15);poly(-.42,-.13,-.62,-.32,-.22,-.17);c.fillStyle="#fff";dot(-.12*s,-.07*s,s*.07);c.fillStyle="#111827";dot(-.1*s,-.07*s,s*.035);if(moving){c.fillStyle="#ff9f45";poly(.26,-.06,.26+.5*flick,.02,.26,.1)}});
+  }else if(skin==="comet"){ const g=c.createLinearGradient(0,0,L,0);["#ff5d73","#ff9f45","#ffd84d","#4fe3a5","#6cc7ff"].forEach((q,i)=>g.addColorStop(i/4,q));c.strokeStyle=g;line(0,L,w*1.2);
+    at(L,()=>{c.fillStyle=col;c.strokeStyle="#fff";c.lineWidth=s*.045;c.beginPath();for(let i=0;i<10;i++){const r=(i%2?.15:.33)*s,b=i*Math.PI/5;c[i?"lineTo":"moveTo"](r*Math.cos(b),r*Math.sin(b))}c.closePath();c.fill();c.stroke()});
+  }else{ line(0,L,w);dot(0,0,s*.13);at(L,()=>poly(.23,0,-.33,-.25,-.33,.25)); }
+  c.restore(); }
+function drawPiece(p,now){ let m=p.move; if(p.shake>0)m+=Math.sin(now/22)*p.shake*.12/Math.hypot(p.dx,p.dy); const ox=p.sx*p.dx*m,oy=p.sx*p.dy*m,t=tailOf(p),h=headOf(p);
+  ctx.globalAlpha=p.move>0?Math.max(0,1-p.move/14):1;
+  drawLine(ctx,save.skin,px(t[0]+ox),py(t[1]+oy),px(h[0]+ox),py(h[1]+oy),theme().colors[p.id%8],sc,now,p.move>0);ctx.globalAlpha=1; }
+function drawHint(p){ const[dy,dx]=S[p.key],t=tailOf(p),h=headOf(p),a=t[0]<=h[0]?t:h,b=[a[0]+dx,a[1]+dy];
+  ctx.setLineDash([4,3]);ctx.lineWidth=2;ctx.strokeStyle=theme().tri;ctx.beginPath();ctx.moveTo(px(a[0]),py(a[1]));ctx.lineTo(px(b[0]),py(a[1]));ctx.lineTo(px(b[0]),py(b[1]));ctx.stroke();ctx.setLineDash([]);
+  ctx.font=`bold ${Math.max(11,sc*.38)}px sans-serif`;ctx.textAlign="center";ctx.textBaseline="middle";
+  const tag=(s,x,y)=>{const w=ctx.measureText(s).width+8;ctx.fillStyle="rgba(11,19,38,.88)";ctx.fillRect(x-w/2,y-9,w,18);ctx.fillStyle="#fff";ctx.fillText(s,x,y)};
+  tag(String(dx),(px(a[0])+px(b[0]))/2,py(a[1])+(dy>=0?1:-1)*sc*.35);if(dy)tag(String(dy).replace("-","−"),px(b[0])+sc*.38,(py(a[1])+py(b[1]))/2); }
+let last=0;
+function loop(now){ const dt=Math.min(50,now-(last||now));last=now;
+  if(running){elapsed=(now-t0)/1000;$("timer").textContent=elapsed.toFixed(1)+"s"}
+  let ch=false; for(const p of pieces){if(p.gone)continue;if(p.move>0){p.move+=dt*.022*(1+p.move*.15);if(p.move>14){p.gone=true;ch=true}}if(p.shake>0)p.shake=Math.max(0,p.shake-dt/450)}
+  if(ch){updHud();if(running&&pieces.every(p=>p.gone))run?boardCleared():clearStage()}
+  if(attract&&now>nextAttract){nextAttract=now+700;const f=pieces.filter(p=>!p.gone&&p.move===0&&!blockerOf(p,pieces));if(f.length)f[Math.floor(Math.random()*f.length)].move=.0001;else if(pieces.every(p=>p.gone)){pieces=makeBoard(specOf(16));nextAttract=now+900}}
+  drawGrid(ctx,theme(),sc,N);drawLabels(theme());for(const p of pieces)if(!p.gone)drawPiece(p,now);
+  if(now<hintUntil)for(const p of pieces)if(!p.gone&&p.move===0)drawHint(p);
+  requestAnimationFrame(loop); }
+
+// ── 화면 흐름 ──
+const ov=$("ov"),card=$("ovCard"); let backTo=null; // 뒤로 단추가 갈 곳 (null = 앱 끄기)
+function show(html,acts,back,hero=false){ card.innerHTML=html;ov.classList.toggle("hero",hero);ov.classList.remove("hidden");ov.scrollTop=0;attract=hero;backTo=back;for(const k in acts)if($(k))$(k).onclick=acts[k]; }
+function hide(){ov.classList.add("hidden");attract=false;backTo=askQuit}
+function stop(){running=false;run=null;token++}
+function askQuit(){ if(!run)return levels(); const was=performance.now();running=false;
+  show(`<h2>Leave this run?</h2><p>Your score won't be saved.</p><button class="btn" id="stay">Keep playing</button><button class="btn sub" id="quit">Leave</button>`,
+   {stay:resume,quit:home},resume); function resume(){hide();t0+=performance.now()-was;running=hearts>0&&pieces.some(p=>!p.gone);} }
+function begin(){hide();running=true;t0=performance.now();elapsed=0}
+
+function startLevel(i,intro=true){ stop();lv=i;spec=specOf(i);R=mulberry32(7000+i);pieces=makeBoard(spec);R=Math.random;hearts=3;combo=0;hintUntil=0;$("timer").textContent="0.0s";updHud();buildPad();setMsg("");
+  const go=()=>{begin();if(i===0){hintUntil=performance.now()+6000;setMsg("Dotted triangles show the rise and run","var(--gold)")}};
+  if(intro&&spec.k===0)show(`<h2><b>${esc(spec.name)}</b></h2><div class="big">${spec.intro}</div><button class="btn" id="go">Play</button>`,{go},levels);else go(); }
+function clearStage(){ running=false;sfx.win();const before=totalStars(),t=+elapsed.toFixed(1),nb=!save.best[lv]||t<save.best[lv];if(nb)save.best[lv]=t;
+  save.stars[lv]=Math.max(save.stars[lv]||0,hearts);save.unlocked=Math.min(LAST,Math.max(save.unlocked,lv+2));persist();const now=totalStars();
+  const got=[...SKINS,...THEMES].filter(x=>x.need>before&&x.need<=now), nxt=[...SKINS,...THEMES].filter(x=>x.need>now).sort((a,b)=>a.need-b.need)[0];
+  show(`<h2><b>Escaped!</b></h2><div class="stars">${"⭐".repeat(hearts)}${"☆".repeat(3-hearts)}</div><p>Level ${lv+1} · ${t}s ${nb?"· <b style='color:var(--mint)'>Best time!</b>":"· Best "+save.best[lv]+"s"}</p>
+   ${got.length?`<div class="big" style="text-align:center">🎁 New style: <b>${got.map(g=>g.name).join(", ")}</b><button class="btn sub" id="sty">Try it on</button></div>`:nxt?`<p>⭐ ${now} · ${nxt.need-now} more for <b style="color:var(--text)">${nxt.name}</b></p>`:""}
+   <button class="btn" id="next">${lv+1<LAST?"Next level":"Play Endless"}</button><div class="row"><button class="btn sub" id="again">Play again</button><button class="btn sub" id="lvls">Levels</button></div>`,
+   {next:()=>lv+1<LAST?startLevel(lv+1):startRun("endless"),again:()=>startLevel(lv,false),lvls:levels,sty:styles},levels); }
+function gameOver(){ show(`<h2>Out of hearts</h2><p>Think about the dotted triangles.<br><b style="color:var(--text)">slope = rise ÷ run</b></p><button class="btn" id="re">Try again</button><button class="btn sub" id="lvls">Levels</button>`,{re:()=>startLevel(lv,false),lvls:levels},levels); }
+function levels(){ stop();let h=`<h2>Levels</h2><p>⭐ ${totalStars()} / ${LAST*3}</p>`;
+  WORLDS.forEach((w,wi)=>{h+=`<div class="world">${wi+1}. ${esc(w.name)}</div><div class="levels">`;for(let k=0;k<PER;k++){const i=wi*PER+k,l=i+1>save.unlocked,s=save.stars[i]||0;h+=`<button data-l="${i}" class="${l?"lock":""}" ${l?"disabled":""} aria-label="Level ${i+1}${l?", locked":""}">${l?"🔒":i+1}<small>${"⭐".repeat(s)}</small></button>`}h+="</div>"});
+  show(h+`<button class="btn sub" id="bk">Back</button>`,{bk:home},home);card.querySelectorAll("[data-l]").forEach(b=>b.onclick=()=>startLevel(+b.dataset.l));
+  const cur=card.querySelector(`[data-l="${save.unlocked-1}"]`);if(cur&&save.unlocked>10)cur.scrollIntoView({block:"center"}); }
+function howto(){ show(`<h2>How to play</h2><div class="big">1. Each arrow can only fly out <b>the way it points</b>.<br>2. Tap a <b>slope</b>. All arrows with that slope take off.<br>3. If another line is in the way, it's <b>blocked</b>. Clear that one first.<br>4. A slope that isn't there, or is fully blocked, costs a heart.<br>5. <b>Same slope = parallel</b> (or the same line). Free them together!</div><button class="btn" id="ok">Got it</button>`,{ok:home},home); }
+function styles(){ stop();const st=totalStars();const items=(arr,kind)=>arr.map(x=>`<button class="skin ${x.need>st?"lock":""} ${save[kind]===x.id?"on":""}" data-k="${kind}" data-id="${x.id}" ${x.need>st?"disabled":""}><canvas width="300" height="150"></canvas>${x.name}<small>${x.need>st?"🔒 ⭐ "+x.need:save[kind]===x.id?"In use":""}</small></button>`).join("");
+  show(`<h2>Styles</h2><p>You have ⭐ ${st}. Earn stars in Levels to unlock more.</p><div class="world">Lines</div><div class="grid2">${items(SKINS,"skin")}</div><div class="world">Boards</div><div class="grid2">${items(THEMES,"theme")}</div><button class="btn sub" id="bk">Back</button>`,{bk:home},home);
+  card.querySelectorAll(".skin").forEach(b=>{const c=b.querySelector("canvas").getContext("2d"),isT=b.dataset.k==="theme",T=isT?THEMES.find(t=>t.id===b.dataset.id):theme();
+    c.save();c.translate(0,-75);drawGrid(c,T,50,2);c.restore();drawLine(c,isT?save.skin:b.dataset.id,50,125,200,50,T.colors[isT?0:SKINS.findIndex(s=>s.id===b.dataset.id)],50,0,false);
+    b.onclick=()=>{save[b.dataset.k]=b.dataset.id;persist();const y=ov.scrollTop;styles();ov.scrollTop=y}}); }
+
+// ── 오늘의 판·끝없는 판·세계 점수판 (이름은 자동, 직접 쓰는 칸 없음) ──
+const FB="projects/hamsu-games/databases/(default)/documents",FBU="https://firestore.googleapis.com/v1/"+FB,FBK="AIzaSyAEjhnHEeKKeL7YwrJ_1PtIKRRGGOT7hVA";
+const ANIMALS=["Fox","Owl","Bear","Wolf","Lynx","Seal","Hawk","Panda","Tiger","Koala","Otter","Eagle"];
+function newName(){save.name=ANIMALS[Math.floor(Math.random()*ANIMALS.length)]+String(Math.floor(Math.random()*900)+100);persist()} if(!save.name)newName();
+const today=()=>new Date().toISOString().slice(0,10).replace(/-/g,"");
+const gameId=t=>t==="daily"?"slope-en-d-"+today():"slope-en-endless";
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const post=(p,b)=>{const a=new AbortController();setTimeout(()=>a.abort(),9000);return fetch(FBU+":"+p+"?key="+FBK,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(b),signal:a.signal}).then(r=>{if(!r.ok)throw r.status;return r.json()})};
+const saveScore=(n,s,g)=>post("commit",{writes:[{update:{name:FB+"/scores/"+Date.now().toString(36)+Math.random().toString(36).slice(2,10),fields:{nickname:{stringValue:n},score:{integerValue:String(Math.max(0,Math.min(300000,Math.floor(s))))},game:{stringValue:g}}},currentDocument:{exists:false},updateTransforms:[{fieldPath:"createdAt",setToServerValue:"REQUEST_TIME"}]}]});
+async function fetchBoard(g){const rows=await post("runQuery",{structuredQuery:{from:[{collectionId:"scores"}],where:{fieldFilter:{field:{fieldPath:"game"},op:"EQUAL",value:{stringValue:g}}},limit:1000}}),b={};
+  for(const x of rows){const f=x.document&&x.document.fields;if(!f)continue;const n=f.nickname.stringValue,s=+f.score.integerValue;if(!(b[n]>=s))b[n]=s}return Object.entries(b).map(([n,s])=>({n,s})).sort((a,b)=>b.s-a.s)}
+function startRun(type){stop();run={type,idx:0,score:0,date:today(),game:gameId(type),ranked:type!=="daily"||save.daily.last!==today()};hearts=3;hide();nextBoard()}
+function nextBoard(){ if(run.type==="daily"){spec=specOf(DAILY[run.idx]);R=mulberry32(+run.date*10+run.idx)}else spec=specOf(run.idx<8?run.idx*PER:LAST+run.idx-8);
+  pieces=makeBoard(spec);R=Math.random;combo=0;hintUntil=0;updHud();buildPad();setMsg((run.type==="daily"?"Daily ":"Board ")+(run.idx+1)+" · "+spec.name,"var(--gold)");begin(); }
+function boardCleared(){ running=false;sfx.win();const pts=100+Math.max(0,Math.round((40-elapsed)*5));run.score+=pts;run.idx++;setMsg("+"+pts+" points","var(--mint)");$("left").textContent="Score "+run.score;
+  if(run.type==="daily"&&run.idx>=DAILY.length)later(()=>endRun(true),800);else later(nextBoard,1000); }
+function yday(d){const t=new Date(Date.UTC(+d.slice(0,4),+d.slice(4,6)-1,+d.slice(6)));t.setUTCDate(t.getUTCDate()-1);return t.toISOString().slice(0,10).replace(/-/g,"")}
+function endRun(ok){ const r=run;stop();if(ok)r.score+=hearts*100;const D=r.type==="daily";
+  if(D&&r.ranked)save.daily={last:r.date,streak:save.daily.last===yday(r.date)?save.daily.streak+1:1,best:r.score};if(!D)save.endless=Math.max(save.endless,r.score);persist();
+  const txt=`Slope Escape ${D?"Daily "+r.date.slice(0,4)+"-"+r.date.slice(4,6)+"-"+r.date.slice(6):"Endless"} 📐\n${D?"🟩".repeat(r.idx)+"⬜".repeat(DAILY.length-r.idx)+"\n":r.idx+(r.idx===1?" board · ":" boards · ")+""}${r.score} points. Can you beat me?`;
+  show(`<h2><b>${D?(ok?"Daily complete!":"Daily over"):"Run over"}</b></h2><div class="stars" style="letter-spacing:0;color:var(--gold);font-weight:900">${r.score}</div><p>${D?r.idx+" of "+DAILY.length+" boards · 🔥 "+save.daily.streak+"-day streak":r.idx+(r.idx===1?" board · ":" boards · ")+"Best "+save.endless}</p><p id="onl">${r.ranked?"Sending your score…":"Practice run. Only your first daily of the day counts."}</p>
+   <button class="btn" id="bd">🏆 World board</button><div class="row"><button class="btn sub" id="ag">Play again</button><button class="btn sub" id="shr">Share</button></div><button class="btn sub" id="hm">Home</button>`,{bd:()=>board(r.type),ag:()=>startRun(r.type),hm:home,shr:()=>share(txt)},home);
+  if(r.ranked){const put=t=>{const e=$("onl");if(e)e.textContent=t};saveScore(save.name,r.score,r.game).then(()=>fetchBoard(r.game)).then(l=>{const i=l.findIndex(x=>x.n===save.name);put(i<0?"Score saved.":"World rank #"+(i+1)+" of "+l.length)}).catch(()=>put("You're offline, so this score wasn't sent."))} }
+async function board(type){ const tab=(t,l)=>`<button class="btn sub" style="${type===t?"border-color:var(--gold);color:var(--gold)":""}" id="t_${t}">${l}</button>`;
+  const draw=inner=>show(`<h2>🏆 World board</h2><p>You are <b style="color:var(--gold)">${esc(save.name)}</b> <button id="rn" style="background:#26385f;color:var(--text);border-radius:8px;padding:8px 10px;font-weight:700;margin-left:6px">🎲 New name</button></p><div class="row">${tab("daily","Today")}${tab("endless","Endless")}</div><div class="big" style="margin-top:12px" id="bl">${inner}</div><button class="btn sub" id="bk">Back</button>`,
+    {t_daily:()=>board("daily"),t_endless:()=>board("endless"),bk:home,rn:()=>{newName();board(type)}},home);
+  draw("Loading…");const slot=$("bl");
+  try{const l=await fetchBoard(gameId(type)),me=l.findIndex(x=>x.n===save.name),row=(x,i)=>`<div class="rowl ${x.n===save.name?"me":""}"><span>${["🥇","🥈","🥉"][i]||i+1+"."} ${esc(x.n)}</span><b>${x.s}</b></div>`;
+    slot.innerHTML=l.length?l.slice(0,30).map(row).join("")+(me>=30?"<div style='text-align:center'>⋯</div>"+row(l[me],me):""):"No scores yet. Be the first!"}
+  catch(e){slot.textContent="Can't reach the world board. Check your connection."} }
+async function share(t){ const P=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.Share;try{if(P)return void await P.share({text:t});if(navigator.share)return void await navigator.share({text:t})}catch(e){return}
+  try{await navigator.clipboard.writeText(t);const b=$("shr");if(b)b.textContent="Copied!"}catch(e){} }
+
+function home(){ stop();spec=specOf(16);R=Math.random;pieces=makeBoard(spec);hearts=3;setMsg("");nextAttract=performance.now()+600;const done=save.daily.last===today();
+  show(`<div class="logo">Slope<br><span>Escape</span></div><div class="tag">Read the slope. Free the lines.<small>A quick puzzle about slope and y = mx + b</small></div>
+   <button class="btn" id="play">${save.unlocked>1?"Continue · Level "+save.unlocked:"Play"}</button><button class="btn mint" id="dy">Daily Escape<small>${done?"Done today · "+save.daily.best+" points":"5 boards, the same for everyone in the world"}</small></button>
+   <div class="row"><button class="btn sub" id="lvls">Levels</button><button class="btn sub" id="end">Endless</button></div><div class="row"><button class="btn sub" id="sty">🎨 Styles</button><button class="btn sub" id="bd">🏆 World</button><button class="btn sub" id="how">Help</button></div>
+   <p style="font-size:12px;margin:12px 0 0">No ads. No sign-up. Made by a math teacher.</p>`,{play:()=>startLevel(save.unlocked-1),dy:()=>startRun("daily"),lvls:levels,end:()=>startRun("endless"),sty:styles,bd:()=>board("daily"),how:howto},null,true); }
+
+$("hintBtn").onclick=()=>{hintUntil=performance.now()+2500}; $("menuBtn").onclick=()=>askQuit();
+const upS=()=>$("soundBtn").textContent=save.sound?"🔊 Sound on":"🔇 Sound off"; $("soundBtn").onclick=()=>{save.sound=!save.sound;persist();upS();save.sound?bgmOn():bgmOff()};upS();
+document.addEventListener("click",()=>{if(!touched){touched=true;bgmOn()}},true);
+document.addEventListener("visibilitychange",()=>{if(document.hidden){hiddenAt=performance.now();bgmOff()}else{if(running&&hiddenAt)t0+=performance.now()-hiddenAt;hiddenAt=0;bgmOn()}});
+addEventListener("resize",resize);resize();
+if(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App)Capacitor.Plugins.App.addListener("backButton",()=>{backTo?backTo():Capacitor.Plugins.App.exitApp()});
+home();requestAnimationFrame(loop);
+</script>
+</body>
+</html>
